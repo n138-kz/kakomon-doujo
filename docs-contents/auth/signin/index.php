@@ -384,7 +384,7 @@ class auth extends local {
 				$ipinfo_inquiry['as_name'] = $ipinfo_inquiry['as_name'] ?? '';
 				$ipinfo_inquiry['as_domain'] = $ipinfo_inquiry['as_domain'] ?? '';
 				$discord_push_item['embeds'][0]['description'] .= "Client Country: {$ipinfo_inquiry['continent']}/{$ipinfo_inquiry['country']}".PHP_EOL;
-				$discord_push_item['embeds'][0]['description'] .= "Client AS: {$ipinfo_inquiry['asn']}/{$ipinfo_inquiry['as_name']} ({$ipinfo_inquiry['as_domain']})".PHP_EOL;
+				$discord_push_item['embeds'][0]['description'] .= "Client AS: [{$ipinfo_inquiry['asn']}/{$ipinfo_inquiry['as_name']} ({$ipinfo_inquiry['as_domain']})](https://ipinfo.io/{$client['REMOTE_ADDR']})".PHP_EOL;
 			}
 			error_log(__FILE__.'#'.__LINE__.PHP_EOL.json_encode($ipinfo_inquiry, JSON_PRETTY_PRINT|JSON_UNESCAPED_UNICODE));
 			{
