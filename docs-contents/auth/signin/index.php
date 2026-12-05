@@ -276,14 +276,23 @@ class auth extends local {
 				]);
 				exit;
 			} finally {
-				$tmpPath = tempnam(sys_get_temp_dir(), 'myapp_');
-				if ($tmpPath === false) {
+				$tmpPath[] = tempnam(sys_get_temp_dir(), 'myapp.log_');
+				if ($tmpPath[count($tmpPath)-1] === false) {
 					throw new RuntimeException('一時ファイルの作成に失敗しました');
 				}
-
-				$bytes = file_put_contents($tmpPath, var_export($api_result, 1));
+				$bytes = file_put_contents($tmpPath[count($tmpPath)-1], var_export($api_result, 1));
 				if ($bytes === false) {
-					unlink($tmpPath);
+					unlink($tmpPath[count($tmpPath)-1]);
+					throw new RuntimeException('一時ファイルへの書き込みに失敗しました');
+				}
+
+				$tmpPath[] = tempnam(sys_get_temp_dir(), 'myapp.log_');
+				if ($tmpPath[count($tmpPath)-1] === false) {
+					throw new RuntimeException('一時ファイルの作成に失敗しました');
+				}
+				$bytes = file_put_contents($tmpPath[count($tmpPath)-1], json_encode($api_result, JSON_PRETTY_PRINT|JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES));
+				if ($bytes === false) {
+					unlink($tmpPath[count($tmpPath)-1]);
 					throw new RuntimeException('一時ファイルへの書き込みに失敗しました');
 				}
 
@@ -461,41 +470,43 @@ class auth extends local {
 
 			try {
 				$s3Client = $proc_local->s3_connect('connect');
-				$sourcePath = $tmpPath;
 				$s3Bucket = 'app-user';
-				$s3Key = basename($tmpPath);
-				$mimeType = 'text/plain';
-				if (!$s3Client->doesBucketExistV2($s3Bucket)) {
-					$s3Client->createBucket(['Bucket' => $s3Bucket]);
-					$s3Client->putBucketVersioning([
-						'Bucket'     => $s3Bucket,
-						'VersioningConfiguration' => [
-							'Status' => 'Enabled',
-						],
-					]);
-					$policy = json_encode([
-						'Version' => '2012-10-17',
-						'Statement' => [
-							[
-								'Effect'    => 'Allow',
-								'Principal' => ['AWS' => ['*']],
-								'Action'    => ['s3:GetObject'],
-								'Resource'  => ["arn:aws:s3:::{$s3Bucket}/*"],
+				foreach ($tmpPath as $tmpPath_k => $tmpPath_v) {
+					$sourcePath = $tmpPath_v;
+					$s3Key = basename($tmpPath_v);
+					$mimeType = 'text/plain';
+					if (!$s3Client->doesBucketExistV2($s3Bucket)) {
+						$s3Client->createBucket(['Bucket' => $s3Bucket]);
+						$s3Client->putBucketVersioning([
+							'Bucket'     => $s3Bucket,
+							'VersioningConfiguration' => [
+								'Status' => 'Enabled',
 							],
-						],
-					], JSON_UNESCAPED_SLASHES);
-					$s3Client->putBucketPolicy([
-						'Bucket' => $s3Bucket,
-						'Policy' => $policy,
+						]);
+						$policy = json_encode([
+							'Version' => '2012-10-17',
+							'Statement' => [
+								[
+									'Effect'    => 'Allow',
+									'Principal' => ['AWS' => ['*']],
+									'Action'    => ['s3:GetObject'],
+									'Resource'  => ["arn:aws:s3:::{$s3Bucket}/*"],
+								],
+							],
+						], JSON_UNESCAPED_SLASHES);
+						$s3Client->putBucketPolicy([
+							'Bucket' => $s3Bucket,
+							'Policy' => $policy,
+						]);
+					}
+					$s3result = $s3Client->putObject([
+						'Bucket'      => $s3Bucket,
+						'Key'         => $s3Key,
+						'SourceFile'  => $sourcePath,
+						'ContentType' => $mimeType,
 					]);
+					error_log('Upload Completed. URL: ' . $s3result->get('ObjectURL'));
 				}
-				$s3result = $s3Client->putObject([
-					'Bucket'      => $s3Bucket,
-					'Key'         => $s3Key,
-					'SourceFile'  => $sourcePath,
-					'ContentType' => $mimeType,
-				]);
-				error_log('Upload Completed. URL: ' . $s3result->get('ObjectURL'));
 			} catch (\Aws\Exception\AwsException $e) {
 				error_log('Error has occured on '.$e->getFile().'#'.$e->getLine().': '.$e->getMessage());
 				error_log('[Stack trace]'.PHP_EOL.$e->getTraceAsString());
