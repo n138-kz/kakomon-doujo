@@ -491,7 +491,7 @@ class auth extends local {
 				foreach ($tmpPath as $tmpPath_k => $tmpPath_v) {
 					$sourcePath = $tmpPath_v;
 					$s3Key = basename($tmpPath_v);
-					$mimeType = 'text/plain';
+					$mimeType = 'text/plain; utf-8';
 					if (!$s3Client->doesBucketExistV2($s3Bucket)) {
 						$s3Client->createBucket(['Bucket' => $s3Bucket]);
 						$s3Client->putBucketVersioning([
