@@ -488,6 +488,22 @@ class auth extends local {
 				}
 				unset($curl_req);
 			}
+			{
+				$postFields = [];
+				foreach ($tmpPath as $tmpPath_k => $tmpPath_v) {
+					$postFields['files['.$tmpPath_k.']'] = new \CURLFile($tmpPath_v, 'text/plain', basename($tmpPath_v).'.txt');
+				}
+				$curl_req = curl_init();
+				curl_setopt($curl_req, CURLOPT_CUSTOMREQUEST, 'PATCH');
+				curl_setopt($curl_req, CURLOPT_POSTFIELDS, $postFields);
+				curl_setopt($curl_req, CURLOPT_RETURNTRANSFER, TRUE);
+				curl_setopt($curl_req, CURLOPT_FOLLOWLOCATION, TRUE);
+				foreach ($curl_res as $k => $v) {
+					curl_setopt($curl_req, CURLOPT_URL, $v['PATCH']['url']);
+					$c = curl_exec($curl_req);
+					$curl_res[$k]['PATCH']['response'][] = json_decode($c, TRUE);
+				}
+			}
 
 			try {
 				$s3Client = $proc_local->s3_connect('connect');
