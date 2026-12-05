@@ -36,7 +36,11 @@
 				'client_id': '',
 				'redirect_uri': location.href.split('?')[0],
 				'response_type': 'code',
-				'scope': 'identify+email+guilds',
+				'scope': [
+					'identify',
+					'email',
+					'guilds',
+				].join('+'),
 			};
 			{
 				let url = '../@lib/config.json/';
@@ -91,7 +95,7 @@
 				console.log(req.status, req.statusText);
 
 				if ( req.status == 204 ) {
-					console.log('Response code is 204. Exited.');
+					Array.from(document.querySelectorAll('a[href*="logout"]')).map((e)=>e.textContent=null);
 					return;
 				}
 
@@ -249,6 +253,22 @@
 				location.replace('../auth/');
 			});
 		});
+		window.addEventListener('DOMContentLoaded', async ()=>{
+			const req = await fetch('./checkauthz/');
+			console.warn(req.url, req.status, req.statusText);
+			if ( false ) {
+			} else if ( req.status == 204 ) {
+				Array.from(document.querySelectorAll('a[href*="logout"]')).map((e)=>e.textContent='> logout');
+				return;
+			} else if ( req.status == 401 ) {
+				Array.from(document.querySelectorAll('a[href*="logout"]')).map((e)=>e.textContent=null);
+				return;
+			} else {
+				const restext = await req.text();
+				console.error(req.url, restext);
+				return;
+			}
+		});
 	</script>
 </head>
 <body>
@@ -259,7 +279,7 @@
 	</div>
 	<div id="info">
 		<p><img src="https://api.qrserver.com/v1/create-qr-code/?data=_" class="qrcode" alt=""></p>
-		<p><a href="./?logout=" target="_self">&gt;logout</a></p>
+		<p><a href="./?logout=" target="_self"></a></p>
 	</div>
 </body>
 </html>
