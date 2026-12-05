@@ -200,7 +200,6 @@ class auth extends local {
 				/* * OAuth --> authz * */
 				$url = 'https://discordapp.com/api/users/@me/guilds';
 				$options = [ "Authorization: {$credential}" ];
-				error_log(__FILE__.'#'.__LINE__.PHP_EOL.json_encode($options, JSON_PRETTY_PRINT|JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES));
 				$curl_req = curl_init();
 				curl_setopt($curl_req, CURLOPT_URL, $url);
 				curl_setopt($curl_req, CURLOPT_HTTPHEADER, $options);
