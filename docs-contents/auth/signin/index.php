@@ -197,6 +197,23 @@ class auth extends local {
 					throw new \Exception('[AUTHORIZATION REJECT] The security of your account could not be verified. Please try again after completing Discord email address verification and setting up two-factor authentication (2FA).');
 				}
 
+				/* * OAuth --> authz * */
+				$url = 'https://discordapp.com/api/users/@me/guilds';
+				$options = [ "Authorization: {$credential}" ];
+				error_log(__FILE__.'#'.__LINE__.PHP_EOL.json_encode($options, JSON_PRETTY_PRINT|JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES));
+				$curl_req = curl_init();
+				curl_setopt($curl_req, CURLOPT_URL, $url);
+				curl_setopt($curl_req, CURLOPT_HTTPHEADER, $options);
+				curl_setopt($curl_req, CURLOPT_RETURNTRANSFER, TRUE);
+				curl_setopt($curl_req, CURLOPT_FOLLOWLOCATION, TRUE);
+				$curl_res=curl_exec($curl_req);
+				$curl_res=json_decode($curl_res, TRUE);
+				$curl_req=null;
+				error_log(__FILE__.'#'.__LINE__.PHP_EOL.json_encode($curl_res, JSON_PRETTY_PRINT|JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES));
+				if (isset($curl_res['error']) || isset($curl_res['error_description'])) {
+					throw new \Exception(trim("{$curl_res['error']}: {$curl_res['error_description']}"));
+				}
+
 				/* * OAuth --> authn * */
 				$url = 'https://discord.com/api/oauth2/token/revoke';
 				$data = [
