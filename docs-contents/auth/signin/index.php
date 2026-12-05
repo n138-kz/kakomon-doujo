@@ -297,23 +297,23 @@ class auth extends local {
 				]);
 				exit;
 			} finally {
-				$tmpPath[] = tempnam(sys_get_temp_dir(), 'myapp.log_');
+				$tmpPath[] = 'text/plain;utf-8:'.tempnam(sys_get_temp_dir(), 'myapp.log_');
 				if ($tmpPath[count($tmpPath)-1] === false) {
 					throw new RuntimeException('一時ファイルの作成に失敗しました');
 				}
-				$bytes = file_put_contents($tmpPath[count($tmpPath)-1], mb_convert_encoding(var_export($api_result, 1), 'UTF-8', 'auto'));
+				$bytes = file_put_contents(explode(':', $tmpPath[count($tmpPath)-1])[1], mb_convert_encoding(var_export($api_result, 1), 'UTF-8', 'auto'));
 				if ($bytes === false) {
-					unlink($tmpPath[count($tmpPath)-1]);
+					unlink(explode(':', $tmpPath[count($tmpPath)-1])[1]);
 					throw new RuntimeException('一時ファイルへの書き込みに失敗しました');
 				}
 
-				$tmpPath[] = tempnam(sys_get_temp_dir(), 'myapp.log_');
+				$tmpPath[] = 'application/json;utf-8:'.tempnam(sys_get_temp_dir(), 'myapp.log_');
 				if ($tmpPath[count($tmpPath)-1] === false) {
 					throw new RuntimeException('一時ファイルの作成に失敗しました');
 				}
-				$bytes = file_put_contents($tmpPath[count($tmpPath)-1], mb_convert_encoding(json_encode($api_result, JSON_PRETTY_PRINT|JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES), 'UTF-8', 'auto'));
+				$bytes = file_put_contents(explode(':', $tmpPath[count($tmpPath)-1])[1], mb_convert_encoding(json_encode($api_result, JSON_PRETTY_PRINT|JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES), 'UTF-8', 'auto'));
 				if ($bytes === false) {
-					unlink($tmpPath[count($tmpPath)-1]);
+					unlink(explode(':', $tmpPath[count($tmpPath)-1])[1]);
 					throw new RuntimeException('一時ファイルへの書き込みに失敗しました');
 				}
 
@@ -491,7 +491,15 @@ class auth extends local {
 			{
 				$postFields = [];
 				foreach ($tmpPath as $tmpPath_k => $tmpPath_v) {
-					$postFields['files['.$tmpPath_k.']'] = new \CURLFile($tmpPath_v, 'text/plain', basename($tmpPath_v).'.txt');
+					$fileExten = '.dat';
+					if (false) {
+					} elseif (explode(';', explode(':', $tmpPath_v)[0])[0]=='text/plain') {
+						$fileExten = '.txt';
+					} elseif (explode(';', explode(':', $tmpPath_v)[0])[0]=='application/json') {
+						$fileExten = '.json';
+					}
+
+					$postFields['files['.$tmpPath_k.']'] = new \CURLFile(explode(':', $tmpPath_v)[1], explode(':', $tmpPath_v)[0], basename(explode(':', $tmpPath_v)[1]).$fileExten);
 				}
 				$curl_req = curl_init();
 				curl_setopt($curl_req, CURLOPT_CUSTOMREQUEST, 'PATCH');
@@ -509,9 +517,9 @@ class auth extends local {
 				$s3Client = $proc_local->s3_connect('connect');
 				$s3Bucket = 'app-user';
 				foreach ($tmpPath as $tmpPath_k => $tmpPath_v) {
-					$sourcePath = $tmpPath_v;
-					$s3Key = basename($tmpPath_v);
-					$mimeType = 'text/plain; utf-8';
+					$sourcePath = explode(':', $tmpPath_v)[1];
+					$s3Key = basename(explode(':', $tmpPath_v)[1]);
+					$mimeType = explode(':', $tmpPath_v)[0];
 					if (!$s3Client->doesBucketExistV2($s3Bucket)) {
 						$s3Client->createBucket(['Bucket' => $s3Bucket]);
 						$s3Client->putBucketVersioning([
