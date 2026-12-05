@@ -138,7 +138,7 @@ class auth extends local {
 
 			try {
 				/* * OAuth --> authn * */
-				$url = 'https://discordapp.com/api/oauth2/token';
+				$url = 'https://discord.com/api/v10/oauth2/token';
 				$data = [
 					'client_id'=>$config['external']['discord']['bot']['client_id'],
 					'grant_type'=>'authorization_code',
@@ -172,7 +172,7 @@ class auth extends local {
 				$credential = "{$curl_res['token_type']} {$curl_res['access_token']}";
 
 				/* * OAuth --> authz * */
-				$url = 'https://discordapp.com/api/users/@me';
+				$url = 'https://discord.com/api/v10/users/@me';
 				$options = [ "Authorization: {$credential}" ];
 				$curl_req = curl_init();
 				curl_setopt($curl_req, CURLOPT_URL, $url);
@@ -198,7 +198,7 @@ class auth extends local {
 				}
 
 				/* * OAuth --> authz * */
-				$url = 'https://discordapp.com/api/users/@me/guilds';
+				$url = 'https://discord.com/api/v10/users/@me/guilds';
 				$options = [ "Authorization: {$credential}" ];
 				$curl_req = curl_init();
 				curl_setopt($curl_req, CURLOPT_URL, $url);
@@ -214,7 +214,7 @@ class auth extends local {
 				}
 
 				/* * OAuth --> authn * */
-				$url = 'https://discord.com/api/oauth2/token/revoke';
+				$url = 'https://discord.com/api/v10/oauth2/token/revoke';
 				$data = [
 					'client_id' => $config['external']['discord']['bot']['client_id'],
 					'client_secret' => $config['external']['discord']['bot']['client_secret'],
