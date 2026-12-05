@@ -67,7 +67,7 @@
 			});
 		});
 		window.addEventListener('DOMContentLoaded', async ()=>{
-			Array.from(document.querySelectorAll('img[src^="https://api.qrserver.com/v1/create-qr-code/"]')).map((e)=>{
+			Array.from(document.querySelectorAll('img.qrcode[src^="https://api.qrserver.com/v1/create-qr-code/"]')).map((e)=>{
 				e.src = e.src.split('?')[0];
 				e.src += `?data=${location.href.split('?')[0]}`;
 				e.alt = `QR code: ${location.href.split('?')[0]}`;
