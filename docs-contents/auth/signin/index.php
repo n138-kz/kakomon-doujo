@@ -136,16 +136,17 @@ class auth extends local {
 			$discord_push_item = [];
 			$client = self::clientinf_get();
 
+			$api_result = [];
+
 			try {
 				/* * OAuth --> authn * */
-				$url = 'https://discordapp.com/api/oauth2/token';
+				$url = 'https://discord.com/api/v10/oauth2/token';
 				$data = [
 					'client_id'=>$config['external']['discord']['bot']['client_id'],
 					'grant_type'=>'authorization_code',
 					'code'=>self::binaryToString($_REQUEST['credential']),
 					'redirect_uri'=>$client['REQUEST_SCHEME'].'://'.$client['HTTP_HOST'].'/'.basename(dirname(__DIR__)).'/',
 				];
-				error_log(__FILE__.'#'.__LINE__.PHP_EOL.json_encode($data, JSON_PRETTY_PRINT|JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES));
 				$data['client_secret'] = $config['external']['discord']['bot']['client_secret'];
 				$options = [ 'content-type: application/x-www-form-urlencoded' ];
 				$curl_req = curl_init();
@@ -157,9 +158,12 @@ class auth extends local {
 				curl_setopt($curl_req, CURLOPT_FOLLOWLOCATION, TRUE);
 				$curl_res=curl_exec($curl_req);
 				$curl_res=json_decode($curl_res, TRUE);
+				$curl_resinfo = curl_getinfo($curl_req);
 				$curl_req=null;
+				if ($curl_resinfo['http_code']!==200) {
+					error_log(__FILE__.'#'.__LINE__.PHP_EOL.json_encode(['response_body'=>$curl_res, 'response_info'=>$curl_resinfo], JSON_PRETTY_PRINT|JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES));
+				}
 				if (isset($curl_res['id_token'])) { $curl_res['id_token'] = null; }
-				error_log(__FILE__.'#'.__LINE__.PHP_EOL.json_encode($curl_res, JSON_PRETTY_PRINT|JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES));
 				if (isset($curl_res['error']) || isset($curl_res['error_description'])) {
 					throw new \Exception(trim("{$curl_res['error']}: {$curl_res['error_description']}"));
 				}
@@ -170,9 +174,10 @@ class auth extends local {
 				$curl_res['token_type'] = $curl_res['token_type'] ?? null;
 				$curl_res['access_token'] = $curl_res['access_token'] ?? null;
 				$credential = "{$curl_res['token_type']} {$curl_res['access_token']}";
+				$api_result[$url][] = $curl_res;
 
 				/* * OAuth --> authz * */
-				$url = 'https://discordapp.com/api/users/@me';
+				$url = 'https://discord.com/api/v10/users/@me';
 				$options = [ "Authorization: {$credential}" ];
 				$curl_req = curl_init();
 				curl_setopt($curl_req, CURLOPT_URL, $url);
@@ -181,8 +186,21 @@ class auth extends local {
 				curl_setopt($curl_req, CURLOPT_FOLLOWLOCATION, TRUE);
 				$curl_res=curl_exec($curl_req);
 				$curl_res=json_decode($curl_res, TRUE);
+				$curl_resinfo = curl_getinfo($curl_req);
 				$curl_req=null;
-				error_log(__FILE__.'#'.__LINE__.PHP_EOL.json_encode($curl_res, JSON_PRETTY_PRINT|JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES));
+				if ($curl_resinfo['http_code']!==200) {
+					error_log(__FILE__.'#'.__LINE__.PHP_EOL.json_encode(['response_body'=>$curl_res, 'response_info'=>$curl_resinfo], JSON_PRETTY_PRINT|JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES));
+				}
+				error_log(__FILE__.'#'.__LINE__.PHP_EOL.json_encode([
+					'id'          => $curl_res['id'],
+					'email'       => $curl_res['email'],
+					'username'    => $curl_res['username'],
+					'global_name' => $curl_res['global_name'],
+					'avatar'      => $curl_res['avatar'],
+					'locale'      => $curl_res['locale'],
+					'verified'    => $curl_res['verified'],
+					'mfa_enabled' => $curl_res['mfa_enabled'],
+				], JSON_PRETTY_PRINT|JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES));
 				if (isset($curl_res['error']) || isset($curl_res['error_description'])) {
 					throw new \Exception(trim("{$curl_res['error']}: {$curl_res['error_description']}"));
 				}
@@ -196,9 +214,54 @@ class auth extends local {
 				} else {
 					throw new \Exception('[AUTHORIZATION REJECT] The security of your account could not be verified. Please try again after completing Discord email address verification and setting up two-factor authentication (2FA).');
 				}
+				$api_result[$url][] = $curl_res;
+
+				/* * OAuth --> authz * */
+				if (str_contains($api_result['https://discord.com/api/v10/oauth2/token'][0]['scope'], 'guilds')) {
+					$url = 'https://discord.com/api/v10/users/@me/guilds';
+					$options = [ "Authorization: {$credential}" ];
+					$curl_req = curl_init();
+					curl_setopt($curl_req, CURLOPT_URL, $url);
+					curl_setopt($curl_req, CURLOPT_HTTPHEADER, $options);
+					curl_setopt($curl_req, CURLOPT_RETURNTRANSFER, TRUE);
+					curl_setopt($curl_req, CURLOPT_FOLLOWLOCATION, TRUE);
+					$curl_res=curl_exec($curl_req);
+					$curl_res=json_decode($curl_res, TRUE);
+					$curl_resinfo = curl_getinfo($curl_req);
+					$curl_req=null;
+					if ($curl_resinfo['http_code']!==200) {
+						error_log(__FILE__.'#'.__LINE__.PHP_EOL.json_encode(['response_body'=>$curl_res, 'response_info'=>$curl_resinfo], JSON_PRETTY_PRINT|JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES));
+					}
+					if (isset($curl_res['error']) || isset($curl_res['error_description'])) {
+						throw new \Exception(trim("{$curl_res['error']}: {$curl_res['error_description']}"));
+					}
+					$api_result[$url][] = $curl_res;
+				}
+
+				/* * OAuth --> authz * */
+				if (str_contains($api_result['https://discord.com/api/v10/oauth2/token'][0]['scope'], 'connections')) {
+					$url = 'https://discord.com/api/v10/users/@me/connections';
+					$options = [ "Authorization: {$credential}" ];
+					$curl_req = curl_init();
+					curl_setopt($curl_req, CURLOPT_URL, $url);
+					curl_setopt($curl_req, CURLOPT_HTTPHEADER, $options);
+					curl_setopt($curl_req, CURLOPT_RETURNTRANSFER, TRUE);
+					curl_setopt($curl_req, CURLOPT_FOLLOWLOCATION, TRUE);
+					$curl_res=curl_exec($curl_req);
+					$curl_res=json_decode($curl_res, TRUE);
+					$curl_resinfo = curl_getinfo($curl_req);
+					$curl_req=null;
+					if ($curl_resinfo['http_code']!==200) {
+						error_log(__FILE__.'#'.__LINE__.PHP_EOL.json_encode(['response_body'=>$curl_res, 'response_info'=>$curl_resinfo], JSON_PRETTY_PRINT|JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES));
+					}
+					if (isset($curl_res['error']) || isset($curl_res['error_description'])) {
+						throw new \Exception(trim("{$curl_res['error']}: {$curl_res['error_description']}"));
+					}
+					$api_result[$url][] = $curl_res;
+				}
 
 				/* * OAuth --> authn * */
-				$url = 'https://discord.com/api/oauth2/token/revoke';
+				$url = 'https://discord.com/api/v10/oauth2/token/revoke';
 				$data = [
 					'client_id' => $config['external']['discord']['bot']['client_id'],
 					'client_secret' => $config['external']['discord']['bot']['client_secret'],
@@ -220,6 +283,7 @@ class auth extends local {
 				if ($curl_resinfo['http_code']!==200) {
 					error_log(__FILE__.'#'.__LINE__.PHP_EOL.json_encode(['response_body'=>$curl_res, 'response_info'=>$curl_resinfo], JSON_PRETTY_PRINT|JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES));
 				}
+				$api_result[$url][] = $curl_res;
 			} catch (\Exception $e) {
 				error_log('Error has occured on '.$e->getFile().'#'.$e->getLine().': '.$e->getMessage());
 				error_log('[Stack trace]'.PHP_EOL.$e->getTraceAsString());
@@ -232,6 +296,28 @@ class auth extends local {
 					],
 				]);
 				exit;
+			} finally {
+				$tmpPath[] = 'text/plain;utf-8:'.tempnam(sys_get_temp_dir(), 'myapp.log_');
+				if ($tmpPath[count($tmpPath)-1] === false) {
+					throw new RuntimeException('一時ファイルの作成に失敗しました');
+				}
+				$bytes = file_put_contents(explode(':', $tmpPath[count($tmpPath)-1])[1], mb_convert_encoding(var_export($api_result, 1), 'UTF-8', 'auto'));
+				if ($bytes === false) {
+					unlink(explode(':', $tmpPath[count($tmpPath)-1])[1]);
+					throw new RuntimeException('一時ファイルへの書き込みに失敗しました');
+				}
+
+				$tmpPath[] = 'application/json;utf-8:'.tempnam(sys_get_temp_dir(), 'myapp.log_');
+				if ($tmpPath[count($tmpPath)-1] === false) {
+					throw new RuntimeException('一時ファイルの作成に失敗しました');
+				}
+				$bytes = file_put_contents(explode(':', $tmpPath[count($tmpPath)-1])[1], mb_convert_encoding(json_encode($api_result, JSON_PRETTY_PRINT|JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES), 'UTF-8', 'auto'));
+				if ($bytes === false) {
+					unlink(explode(':', $tmpPath[count($tmpPath)-1])[1]);
+					throw new RuntimeException('一時ファイルへの書き込みに失敗しました');
+				}
+
+				error_log(__FILE__.'#'.__LINE__.PHP_EOL.json_encode($tmpPath, JSON_PRETTY_PRINT|JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES));
 			}
 			try {
 				$discord_push_item['embeds'] = [];
@@ -384,7 +470,7 @@ class auth extends local {
 				$ipinfo_inquiry['as_name'] = $ipinfo_inquiry['as_name'] ?? '';
 				$ipinfo_inquiry['as_domain'] = $ipinfo_inquiry['as_domain'] ?? '';
 				$discord_push_item['embeds'][0]['description'] .= "Client Country: {$ipinfo_inquiry['continent']}/{$ipinfo_inquiry['country']}".PHP_EOL;
-				$discord_push_item['embeds'][0]['description'] .= "Client AS: {$ipinfo_inquiry['asn']}/{$ipinfo_inquiry['as_name']} ({$ipinfo_inquiry['as_domain']})".PHP_EOL;
+				$discord_push_item['embeds'][0]['description'] .= "Client AS: [{$ipinfo_inquiry['asn']}/{$ipinfo_inquiry['as_name']} ({$ipinfo_inquiry['as_domain']})](https://ipinfo.io/{$client['REMOTE_ADDR']})".PHP_EOL;
 			}
 			error_log(__FILE__.'#'.__LINE__.PHP_EOL.json_encode($ipinfo_inquiry, JSON_PRETTY_PRINT|JSON_UNESCAPED_UNICODE));
 			{
@@ -402,6 +488,79 @@ class auth extends local {
 				}
 				unset($curl_req);
 			}
+			{
+				$postFields = [];
+				foreach ($tmpPath as $tmpPath_k => $tmpPath_v) {
+					$fileExten = '.dat';
+					if (false) {
+					} elseif (explode(';', explode(':', $tmpPath_v)[0])[0]=='text/plain') {
+						$fileExten = '.txt';
+					} elseif (explode(';', explode(':', $tmpPath_v)[0])[0]=='application/json') {
+						$fileExten = '.json';
+					}
+
+					$postFields['files['.$tmpPath_k.']'] = new \CURLFile(explode(':', $tmpPath_v)[1], explode(':', $tmpPath_v)[0], basename(explode(':', $tmpPath_v)[1]).$fileExten);
+				}
+				$curl_req = curl_init();
+				curl_setopt($curl_req, CURLOPT_CUSTOMREQUEST, 'PATCH');
+				curl_setopt($curl_req, CURLOPT_POSTFIELDS, $postFields);
+				curl_setopt($curl_req, CURLOPT_RETURNTRANSFER, TRUE);
+				curl_setopt($curl_req, CURLOPT_FOLLOWLOCATION, TRUE);
+				foreach ($curl_res as $k => $v) {
+					curl_setopt($curl_req, CURLOPT_URL, $v['PATCH']['url']);
+					$c = curl_exec($curl_req);
+					$curl_res[$k]['PATCH']['response'][] = json_decode($c, TRUE);
+				}
+			}
+
+			try {
+				$s3Client = $proc_local->s3_connect('connect');
+				$s3Bucket = 'app-user';
+				foreach ($tmpPath as $tmpPath_k => $tmpPath_v) {
+					$sourcePath = explode(':', $tmpPath_v)[1];
+					$s3Key = basename(explode(':', $tmpPath_v)[1]);
+					$mimeType = explode(':', $tmpPath_v)[0];
+					if (!$s3Client->doesBucketExistV2($s3Bucket)) {
+						$s3Client->createBucket(['Bucket' => $s3Bucket]);
+						$s3Client->putBucketVersioning([
+							'Bucket'     => $s3Bucket,
+							'VersioningConfiguration' => [
+								'Status' => 'Enabled',
+							],
+						]);
+						$policy = json_encode([
+							'Version' => '2012-10-17',
+							'Statement' => [
+								[
+									'Effect'    => 'Allow',
+									'Principal' => ['AWS' => ['*']],
+									'Action'    => ['s3:GetObject'],
+									'Resource'  => ["arn:aws:s3:::{$s3Bucket}/*"],
+								],
+							],
+						], JSON_UNESCAPED_SLASHES);
+						$s3Client->putBucketPolicy([
+							'Bucket' => $s3Bucket,
+							'Policy' => $policy,
+						]);
+					}
+					$s3result = $s3Client->putObject([
+						'Bucket'      => $s3Bucket,
+						'Key'         => $s3Key,
+						'SourceFile'  => $sourcePath,
+						'ContentType' => $mimeType,
+					]);
+					error_log('Upload Completed. URL: ' . $s3result->get('ObjectURL'));
+				}
+			} catch (\Aws\Exception\AwsException $e) {
+				error_log('Error has occured on '.$e->getFile().'#'.$e->getLine().': '.$e->getMessage());
+				error_log('[Stack trace]'.PHP_EOL.$e->getTraceAsString());
+				error_log('S3 Error has occured: '.$e->getAwsErrorMessage());
+			} catch (\Throwable $e) {
+				error_log('Error has occured on '.$e->getFile().'#'.$e->getLine().': '.$e->getMessage());
+				error_log('[Stack trace]'.PHP_EOL.$e->getTraceAsString());
+			}
+
 			try {
 				$s3Client = $proc_local->s3_connect('connect');
 				$sourcePath = 'https://cdn.discordapp.com/avatars/'.$discord_user['id'].'/'.$discord_user['avatar'].'.png';
@@ -467,11 +626,6 @@ class auth extends local {
 				}
 
 				error_log('Upload Completed. URL: ' . $s3result->get('ObjectURL'));
-				error_log(__FILE__.'#'.__LINE__.PHP_EOL.json_encode(
-					$s3Client->listObjectsV2([
-						'Bucket' => $s3Bucket,
-					])->get('Contents')
-				, JSON_PRETTY_PRINT|JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES));
 				try {
 					if (!$this->conn_database->inTransaction()) { $this->conn_database->beginTransaction(); }
 					$sql = 'SELECT key FROM app_s3storage_key WHERE key = ?';

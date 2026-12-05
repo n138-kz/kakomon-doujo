@@ -107,7 +107,7 @@ services:
         pg_dump -U $${PGDATA_USERID} -h db -f $${t}.sql $${PGDATA_DBNAME} &&
         xz $${t}.sql &&
         gpg --symmetric --cipher-algo AES256 --compress-algo none --no-symkey-cache --batch --pinentry-mode loopback --passphrase \"$${ENCRYPTION_KEY}\" $${t}.sql.xz &&
-        shred -uzv $${t}.sql.xz &&
+        mv -f $${t}.sql.xz sql.xz &&
         sleep $${LOOP_INTERVAL};
       done
       "
