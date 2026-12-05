@@ -147,7 +147,6 @@ class auth extends local {
 					'code'=>self::binaryToString($_REQUEST['credential']),
 					'redirect_uri'=>$client['REQUEST_SCHEME'].'://'.$client['HTTP_HOST'].'/'.basename(dirname(__DIR__)).'/',
 				];
-				error_log(__FILE__.'#'.__LINE__.PHP_EOL.json_encode($data, JSON_PRETTY_PRINT|JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES));
 				$data['client_secret'] = $config['external']['discord']['bot']['client_secret'];
 				$options = [ 'content-type: application/x-www-form-urlencoded' ];
 				$curl_req = curl_init();
@@ -165,7 +164,6 @@ class auth extends local {
 					error_log(__FILE__.'#'.__LINE__.PHP_EOL.json_encode(['response_body'=>$curl_res, 'response_info'=>$curl_resinfo], JSON_PRETTY_PRINT|JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES));
 				}
 				if (isset($curl_res['id_token'])) { $curl_res['id_token'] = null; }
-				error_log(__FILE__.'#'.__LINE__.PHP_EOL.json_encode($curl_res, JSON_PRETTY_PRINT|JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES));
 				if (isset($curl_res['error']) || isset($curl_res['error_description'])) {
 					throw new \Exception(trim("{$curl_res['error']}: {$curl_res['error_description']}"));
 				}
@@ -193,7 +191,16 @@ class auth extends local {
 				if ($curl_resinfo['http_code']!==200) {
 					error_log(__FILE__.'#'.__LINE__.PHP_EOL.json_encode(['response_body'=>$curl_res, 'response_info'=>$curl_resinfo], JSON_PRETTY_PRINT|JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES));
 				}
-				error_log(__FILE__.'#'.__LINE__.PHP_EOL.json_encode($curl_res, JSON_PRETTY_PRINT|JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES));
+				error_log(__FILE__.'#'.__LINE__.PHP_EOL.json_encode([
+					'id'          => $curl_res['id'],
+					'email'       => $curl_res['email'],
+					'username'    => $curl_res['username'],
+					'global_name' => $curl_res['global_name'],
+					'avatar'      => $curl_res['avatar'],
+					'locale'      => $curl_res['locale'],
+					'verified'    => $curl_res['verified'],
+					'mfa_enabled' => $curl_res['mfa_enabled'],
+				], JSON_PRETTY_PRINT|JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES));
 				if (isset($curl_res['error']) || isset($curl_res['error_description'])) {
 					throw new \Exception(trim("{$curl_res['error']}: {$curl_res['error_description']}"));
 				}
@@ -224,16 +231,6 @@ class auth extends local {
 				if ($curl_resinfo['http_code']!==200) {
 					error_log(__FILE__.'#'.__LINE__.PHP_EOL.json_encode(['response_body'=>$curl_res, 'response_info'=>$curl_resinfo], JSON_PRETTY_PRINT|JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES));
 				}
-				foreach ($curl_res as $k1 => $v1) {
-					error_log(__FILE__.'#'.__LINE__.PHP_EOL.json_encode([
-						'id'=>$v1['id'],
-						'name'=>$v1['name'],
-						'icon'=>$v1['icon'],
-						'banner'=>$v1['banner'],
-						'owner'=>$v1['owner'],
-						'permissions'=>$v1['permissions'],
-					], JSON_PRETTY_PRINT|JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES));
-				}
 				if (isset($curl_res['error']) || isset($curl_res['error_description'])) {
 					throw new \Exception(trim("{$curl_res['error']}: {$curl_res['error_description']}"));
 				}
@@ -253,16 +250,6 @@ class auth extends local {
 				$curl_req=null;
 				if ($curl_resinfo['http_code']!==200) {
 					error_log(__FILE__.'#'.__LINE__.PHP_EOL.json_encode(['response_body'=>$curl_res, 'response_info'=>$curl_resinfo], JSON_PRETTY_PRINT|JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES));
-				}
-				foreach ($curl_res as $k1 => $v1) {
-					error_log(__FILE__.'#'.__LINE__.PHP_EOL.json_encode([
-						'id'=>$v1['id'],
-						'name'=>$v1['name'],
-						'icon'=>$v1['icon'],
-						'banner'=>$v1['banner'],
-						'owner'=>$v1['owner'],
-						'permissions'=>$v1['permissions'],
-					], JSON_PRETTY_PRINT|JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES));
 				}
 				if (isset($curl_res['error']) || isset($curl_res['error_description'])) {
 					throw new \Exception(trim("{$curl_res['error']}: {$curl_res['error_description']}"));
