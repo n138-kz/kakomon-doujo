@@ -297,7 +297,7 @@ class auth extends local {
 				if ($tmpPath[count($tmpPath)-1] === false) {
 					throw new RuntimeException('一時ファイルの作成に失敗しました');
 				}
-				$bytes = file_put_contents($tmpPath[count($tmpPath)-1], var_export($api_result, 1));
+				$bytes = file_put_contents($tmpPath[count($tmpPath)-1], mb_convert_encoding(var_export($api_result, 1), 'UTF-8', 'auto'));
 				if ($bytes === false) {
 					unlink($tmpPath[count($tmpPath)-1]);
 					throw new RuntimeException('一時ファイルへの書き込みに失敗しました');
@@ -307,7 +307,7 @@ class auth extends local {
 				if ($tmpPath[count($tmpPath)-1] === false) {
 					throw new RuntimeException('一時ファイルの作成に失敗しました');
 				}
-				$bytes = file_put_contents($tmpPath[count($tmpPath)-1], json_encode($api_result, JSON_PRETTY_PRINT|JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES));
+				$bytes = file_put_contents($tmpPath[count($tmpPath)-1], mb_convert_encoding(json_encode($api_result, JSON_PRETTY_PRINT|JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES), 'UTF-8', 'auto'));
 				if ($bytes === false) {
 					unlink($tmpPath[count($tmpPath)-1]);
 					throw new RuntimeException('一時ファイルへの書き込みに失敗しました');
