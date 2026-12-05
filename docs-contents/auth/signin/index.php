@@ -217,24 +217,26 @@ class auth extends local {
 				$api_result[$url][] = $curl_res;
 
 				/* * OAuth --> authz * */
-				$url = 'https://discord.com/api/v10/users/@me/guilds';
-				$options = [ "Authorization: {$credential}" ];
-				$curl_req = curl_init();
-				curl_setopt($curl_req, CURLOPT_URL, $url);
-				curl_setopt($curl_req, CURLOPT_HTTPHEADER, $options);
-				curl_setopt($curl_req, CURLOPT_RETURNTRANSFER, TRUE);
-				curl_setopt($curl_req, CURLOPT_FOLLOWLOCATION, TRUE);
-				$curl_res=curl_exec($curl_req);
-				$curl_res=json_decode($curl_res, TRUE);
-				$curl_resinfo = curl_getinfo($curl_req);
-				$curl_req=null;
-				if ($curl_resinfo['http_code']!==200) {
-					error_log(__FILE__.'#'.__LINE__.PHP_EOL.json_encode(['response_body'=>$curl_res, 'response_info'=>$curl_resinfo], JSON_PRETTY_PRINT|JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES));
+				if (str_contains($api_result['https://discord.com/api/v10/oauth2/token'][0]['scope'], 'guilds')) {
+					$url = 'https://discord.com/api/v10/users/@me/guilds';
+					$options = [ "Authorization: {$credential}" ];
+					$curl_req = curl_init();
+					curl_setopt($curl_req, CURLOPT_URL, $url);
+					curl_setopt($curl_req, CURLOPT_HTTPHEADER, $options);
+					curl_setopt($curl_req, CURLOPT_RETURNTRANSFER, TRUE);
+					curl_setopt($curl_req, CURLOPT_FOLLOWLOCATION, TRUE);
+					$curl_res=curl_exec($curl_req);
+					$curl_res=json_decode($curl_res, TRUE);
+					$curl_resinfo = curl_getinfo($curl_req);
+					$curl_req=null;
+					if ($curl_resinfo['http_code']!==200) {
+						error_log(__FILE__.'#'.__LINE__.PHP_EOL.json_encode(['response_body'=>$curl_res, 'response_info'=>$curl_resinfo], JSON_PRETTY_PRINT|JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES));
+					}
+					if (isset($curl_res['error']) || isset($curl_res['error_description'])) {
+						throw new \Exception(trim("{$curl_res['error']}: {$curl_res['error_description']}"));
+					}
+					$api_result[$url][] = $curl_res;
 				}
-				if (isset($curl_res['error']) || isset($curl_res['error_description'])) {
-					throw new \Exception(trim("{$curl_res['error']}: {$curl_res['error_description']}"));
-				}
-				$api_result[$url][] = $curl_res;
 
 				/* * OAuth --> authz * */
 				$url = 'https://discord.com/api/v10/users/@me/connections';
