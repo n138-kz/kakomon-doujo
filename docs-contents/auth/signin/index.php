@@ -626,11 +626,6 @@ class auth extends local {
 				}
 
 				error_log('Upload Completed. URL: ' . $s3result->get('ObjectURL'));
-				error_log(__FILE__.'#'.__LINE__.PHP_EOL.json_encode(
-					$s3Client->listObjectsV2([
-						'Bucket' => $s3Bucket,
-					])->get('Contents')
-				, JSON_PRETTY_PRINT|JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES));
 				try {
 					if (!$this->conn_database->inTransaction()) { $this->conn_database->beginTransaction(); }
 					$sql = 'SELECT key FROM app_s3storage_key WHERE key = ?';
