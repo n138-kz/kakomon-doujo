@@ -411,7 +411,7 @@
 													d[d.length-1].style.width = '100px';
 													d[d.length-1].style.height = '100px';
 													d[d.length-1].alt = '';
-													d[d.length-1].src = mondais[index]['mondai']['mondai']['image'][i];
+													d[d.length-1].src = mondais[index]['mondai']['mondai']['image'][i]?.url ?? mondais[index]['mondai']['mondai']['image'][i] ?? '';
 													d[d.length-1].dataset.id = i;
 													d[d.length-1].addEventListener('error', (e)=>{
 														e.target.src='';
@@ -425,7 +425,7 @@
 												d.push(document.createElement('input')); {
 													d[d.length-1].style.width = '50%';
 													d[d.length-1].dataset.colname = 'mondai_image';
-													d[d.length-1].value = mondais[index]['mondai']['mondai']['image'][i];
+													d[d.length-1].value = mondais[index]['mondai']['mondai']['image'][i]?.url ?? mondais[index]['mondai']['mondai']['image'][i] ?? '';
 													d[d.length-1].addEventListener('change', (e)=>{
 														e.target.parentNode.querySelector('img').src=e.target.value;
 													});
@@ -813,7 +813,7 @@
 													d[d.length-1].style.width = '100px';
 													d[d.length-1].style.height = '100px';
 													d[d.length-1].alt = '';
-													d[d.length-1].src = mondais[index]['mondai']['kaisetsu']['image'][i];
+													d[d.length-1].src = mondais[index]['mondai']['kaisetsu']['image'][i]?.url ?? mondais[index]['mondai']['kaisetsu']['image'][i] ?? '';
 													d[d.length-1].dataset.id = i;
 													d[d.length-1].addEventListener('error', (e)=>{
 														e.target.src='';
@@ -827,7 +827,7 @@
 												d.push(document.createElement('input')); {
 													d[d.length-1].style.width = '50%';
 													d[d.length-1].dataset.colname = 'kaisetsu_image';
-													d[d.length-1].value = mondais[index]['mondai']['kaisetsu']['image'][i];
+													d[d.length-1].value = mondais[index]['mondai']['kaisetsu']['image'][i]?.url ?? mondais[index]['mondai']['kaisetsu']['image'][i] ?? '';
 													d[d.length-1].addEventListener('change', (e)=>{
 														e.target.parentNode.querySelector('img').src=e.target.value;
 													});
@@ -1552,11 +1552,15 @@
 				if (itemIsUnique(document.querySelectorAll('select[data-colname="mondai_text"]'))) {
 					mondais[index]['mondai']['mondai']['text'] = document.querySelector('textarea[data-colname="mondai_text"]').value;
 				}
-				mondais[index]['mondai']['mondai']['image'] = Array.from(document.querySelectorAll('input[data-colname="mondai_image"]'), el=>el.value).filter(val => val !== '');
+				mondais[index]['mondai']['mondai']['image'] = Array.from(document.querySelectorAll('input[data-colname="mondai_image"]'), el => el.value.trim())
+					.filter(val => val !== '')
+					.map(val => ({ url: val }));
 				if (itemIsUnique(document.querySelectorAll('select[data-colname="kaisetsu_text"]'))) {
 					mondais[index]['mondai']['kaisetsu']['text'] = document.querySelector('textarea[data-colname="kaisetsu_text"]').value;
 				}
-				mondais[index]['mondai']['kaisetsu']['image'] = Array.from(document.querySelectorAll('input[data-colname="kaisetsu_image"]'), el=>el.value).filter(val => val !== '');
+				mondais[index]['mondai']['kaisetsu']['image'] = Array.from(document.querySelectorAll('input[data-colname="kaisetsu_image"]'), el => el.value.trim())
+					.filter(val => val !== '')
+					.map(val => ({ url: val }));
 				for (let i=0;i<document.querySelectorAll('input[data-colname="sentakushi_text"]').length;i++) {
 					mondais[index]['mondai']['sentakushi'][i] = mondais[index]['mondai']['sentakushi'][i] ?? [];
 					mondais[index]['mondai']['sentakushi'][i]['text'] = document.querySelectorAll('input[data-colname="sentakushi_text"]')[i].value;
