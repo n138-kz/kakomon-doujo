@@ -31,7 +31,7 @@
 	</style>
 	<script src="../@lib/define.js"></script>
 	<script>
-		window.addEventListener('DOMContentLoaded', async ()=>{
+		document.addEventListener('DOMContentLoaded', async ()=>{
 			let data = {
 				'client_id': '',
 				'redirect_uri': location.href.split('?')[0],
@@ -62,12 +62,12 @@
 				e.href += `&scope=${data.scope}`;
 			});
 		});
-		window.addEventListener('DOMContentLoaded', async ()=>{
+		document.addEventListener('DOMContentLoaded', async ()=>{
 			Array.from(document.querySelectorAll('meta[http-equiv="refresh"]')).map((e)=>{
 				e.content = `${e.content.split(';')[0]};${location.href.split('?')[0]}`;
 			});
 		});
-		window.addEventListener('DOMContentLoaded', async ()=>{
+		document.addEventListener('DOMContentLoaded', async ()=>{
 			Array.from(document.querySelectorAll('img.qrcode[src^="https://api.qrserver.com/v1/create-qr-code/"]')).map((e)=>{
 				e.src = e.src.split('?')[0];
 				e.src += `?data=${location.href.split('?')[0]}`;
@@ -244,7 +244,7 @@
 				}
 			}
 		});
-		window.addEventListener('DOMContentLoaded', async ()=>{
+		document.addEventListener('DOMContentLoaded', async ()=>{
 			// 履歴に現在の状態を追加する
 			history.pushState(null, null, window.location.href);
 
@@ -254,7 +254,7 @@
 				location.replace('../auth/');
 			});
 		});
-		window.addEventListener('DOMContentLoaded', async ()=>{
+		const proc_authncheck = async () => {
 			const req = await fetch('./checkauthz/');
 			console.warn(req.url, req.status, req.statusText);
 			if ( false ) {
@@ -269,7 +269,8 @@
 				console.error(req.url, restext);
 				return;
 			}
-		});
+		}
+		document.addEventListener('DOMContentLoaded', proc_authncheck);
 	</script>
 </head>
 <body>
