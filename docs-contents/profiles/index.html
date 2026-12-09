@@ -90,8 +90,8 @@
 						<th>Name</th>
 						<td><input type="text" autocomplete="name" data-name="name" value></td>
 						<td>
-							<input type="button" value="連携サービスから転記" onclick="console.log(this);this.parentNode.parentNode.querySelector('input[type=text]').value=this.parentNode.querySelector('output').textContent">
-							<select onchange="console.log(this);try { this.parentNode.querySelector('output').textContent=user.data.alignment[this.value].name ?? ''; } catch (error) { this.parentNode.querySelector('output').textContent = '';}">
+							<input type="button" value="連携サービスから転記" onclick="console.debug(this);this.parentNode.parentNode.querySelector('input[type=text]').value=this.parentNode.querySelector('output').textContent">
+							<select onchange="console.debug(this);try { this.parentNode.querySelector('output').textContent=user.data.alignment[this.value].name ?? ''; } catch (error) { this.parentNode.querySelector('output').textContent = '';}">
 								<option value="discord" selected>Discord</option>
 							</select>
 							<output></output>
@@ -101,8 +101,8 @@
 						<th>Email</th>
 						<td><input type="text" autocomplete="email" data-name="email" value></td>
 						<td>
-							<input type="button" value="連携サービスから転記" onclick="console.log(this);this.parentNode.parentNode.querySelector('input[type=text]').value=this.parentNode.querySelector('output').textContent">
-							<select onchange="console.log(this);try { this.parentNode.querySelector('output').textContent=user.data.alignment[this.value].email ?? ''; } catch (error) { this.parentNode.querySelector('output').textContent = '';}">
+							<input type="button" value="連携サービスから転記" onclick="console.debug(this);this.parentNode.parentNode.querySelector('input[type=text]').value=this.parentNode.querySelector('output').textContent">
+							<select onchange="console.debug(this);try { this.parentNode.querySelector('output').textContent=user.data.alignment[this.value].email ?? ''; } catch (error) { this.parentNode.querySelector('output').textContent = '';}">
 								<option value="discord" selected>Discord</option>
 							</select>
 							<output></output>
