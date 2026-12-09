@@ -50,10 +50,6 @@
 			return res;
 		}
 		window.addEventListener('DOMContentLoaded', async ()=>{
-			/*
-			 * - fetch -> Download the name,email
-			 * - select issue change event
-			*/
 			{
 				user = JSON.parse(JSON.stringify(await fetchUserInfo()));
 				user.user = user.user ?? {};
