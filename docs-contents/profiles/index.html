@@ -14,7 +14,7 @@
 	</style>
 	<script src="../@lib/define.js"></script>
 	<script>
-		window.addEventListener('DOMContentLoaded', async ()=>{
+		document.addEventListener('DOMContentLoaded', async ()=>{
 			Array.from(document.querySelectorAll('meta[http-equiv="refresh"]')).map((e)=>{
 				e.content = `${e.content.split(';')[0]};${location.href.split('?')[0]}`;
 			});
