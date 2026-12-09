@@ -131,28 +131,30 @@
 
 				d = [];
 				for (let i=0;i<user.data.session.history.length; i++) {
+					const e = user.data.session.history[i];
 					d.push(document.createElement('tr'));{
 						d.push(document.createElement('td'));{
-							d.push(document.createTextNode(new Date(user.data.session.history[i].created_at).toLocaleString()));
+					console.log(e);
+							d.push(document.createTextNode(new Date(e.created_at).toLocaleString()));
 							d[d.length-2].appendChild(d[d.length-1]);d.pop();
 							d.push(document.createElement('br'));
 							d[d.length-2].appendChild(d[d.length-1]);d.pop();
-							d.push(document.createTextNode(new Date(user.data.session.history[i].updated_at).toLocaleString()));
+							d.push(document.createTextNode(new Date(e.updated_at).toLocaleString()));
 							d[d.length-2].appendChild(d[d.length-1]);d.pop();
 						}
 						d[d.length-2].appendChild(d[d.length-1]);d.pop();
 
 						d.push(document.createElement('td'));{
 							d.push(document.createElement('a'));{
-								if (user.data.session.history[i].ip_address.includes(':')) {
+								if (e.ip_address.includes(':')) {
 									d[d.length-1].textContent = '';
-									d[d.length-1].textContent += `${user.data.session.history[i].ip_address.split(':')[0]}:${user.data.session.history[i].ip_address.split(':')[1]}`;
+									d[d.length-1].textContent += `${e.ip_address.split(':')[0]}:${e.ip_address.split(':')[1]}`;
 									d[d.length-1].textContent += ':...';
-									d[d.length-1].textContent += `${user.data.session.history[i].ip_address.split(':')[user.data.session.history[i].ip_address.split(':').length-2]}:${user.data.session.history[i].ip_address.split(':').length-1}`;
+									d[d.length-1].textContent += `${e.ip_address.split(':')[e.ip_address.split(':').length-2]}:${e.ip_address.split(':').length-1}`;
 								} else {
-									d[d.length-1].textContent = user.data.session.history[i].ip_address;
+									d[d.length-1].textContent = e.ip_address;
 								}
-								d[d.length-1].href = `https://ipinfo.io/${user.data.session.history[i].ip_address}`;
+								d[d.length-1].href = `https://ipinfo.io/${e.ip_address}`;
 							}
 							d[d.length-2].appendChild(d[d.length-1]);d.pop();
 						}
@@ -160,7 +162,7 @@
 
 						d.push(document.createElement('td'));{
 							d.push(document.createElement('small'));{
-								d[d.length-1].textContent = user.data.session.history[i].user_agent;
+								d[d.length-1].textContent = e.user_agent;
 							}
 							d[d.length-2].appendChild(d[d.length-1]);d.pop();
 						}
