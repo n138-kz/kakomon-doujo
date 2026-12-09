@@ -147,7 +147,7 @@
 								if (user.data.session.history[i].ip_address.includes(':')) {
 									d[d.length-1].textContent = '';
 									d[d.length-1].textContent += `${user.data.session.history[i].ip_address.split(':')[0]}:${user.data.session.history[i].ip_address.split(':')[1]}`;
-									d[d.length-1].textContent += '...';
+									d[d.length-1].textContent += ':...';
 									d[d.length-1].textContent += `${user.data.session.history[i].ip_address.split(':')[user.data.session.history[i].ip_address.split(':').length-2]}:${user.data.session.history[i].ip_address.split(':').length-1}`;
 								} else {
 									d[d.length-1].textContent = user.data.session.history[i].ip_address;
