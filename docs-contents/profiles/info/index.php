@@ -56,6 +56,12 @@ if (false) {
 } elseif ($_SERVER['REQUEST_METHOD']=='POST') {
 	$resource = json_decode(file_get_contents('php://input'), TRUE);
 	error_log(var_export($resource, 1));
+	if (strlen(trim($resource['name']))==0 || strlen(trim($resource['email']))==0) {
+		header('Content-Type: application/json');
+		http_response_code(400);
+		echo json_encode(['error'=>http_response_code(), 'message'=>'Missing name or email or both.']);
+		exit();
+	}
 	$proc->execSQL('BEGIN;');
 	$proc->execSQL('UPDATE vw_app_user_contact SET app_username = ?, app_email = ? WHERE app_userid = ?;', [
 		$resource['name'],
