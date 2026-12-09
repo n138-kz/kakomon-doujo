@@ -64,10 +64,6 @@ if (false) {
 	]);
 	$proc->execSQL('COMMIT;');
 	http_response_code(204);
-	if (explode(';', $_SERVER['HTTP_ACCEPT'])[0]=='application/json') {
-		http_response_code(200);
-		echo json_encode($_POST);
-	}
 	exit;
 }
 http_response_code(204);
