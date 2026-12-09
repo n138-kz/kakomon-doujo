@@ -51,5 +51,8 @@ if (false) {
 	echo json_encode($content);
 	exit;
 } elseif ($_SERVER['REQUEST_METHOD']=='POST') {
+	http_response_code(200);
+	echo json_encode($_POST);
+	exit;
 }
 http_response_code(204);
