@@ -15,6 +15,45 @@
 				e.content = `${e.content.split(';')[0]};${location.href.split('?')[0]}`;
 			});
 		});
+		let user = {};
+		window.addEventListener('DOMContentLoaded', async ()=>{
+			/*
+			 * - fetch -> Download the name,email
+			 * - select issue change event
+			*/
+			{
+				let url = './info/';
+				let options = {};
+				let req = await fetch(url, {
+					method: 'GET',
+					headers: {
+						'Accept': 'application/json',
+						'Content-Type': 'application/json',
+					},
+				});
+				let res = null;
+				console.log(req.status, req.statusText);
+				if (false) {
+				} else if (req.status === 401) {
+					location.replace('../auth/');
+					return;
+				} else {
+					res = await req.text();
+					if (res.length===0) {
+						console.warn(req.status, req.statusText, res);
+						return;
+					}
+					res = JSON.parse(res);
+					console.debug(res);
+				}
+				console.debug(res);
+
+				user = JSON.parse(JSON.stringify(res));
+				Array.from(document.querySelectorAll('table td select')).map((e)=>{
+					e.dispatchEvent(new Event('change'));
+				});
+			}
+		});
 	</script>
 </head>
 <body>
