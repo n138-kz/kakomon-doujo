@@ -8,7 +8,7 @@ session_start();
 require_once('/app/define.php');
 
 use \n138\resource_1;
-$proc = new resource_1();
+$proc = new resource_user();
 header('Content-Type: text/plain');
 $proc->checkAuthn();
 $proc->update_expires_at();
