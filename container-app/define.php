@@ -380,15 +380,11 @@ class resource_user extends local {
 		$this->config = parent::config('get');
 		$this->conn_database = parent::connectDB($this->config['internal']['database']);
 	}
-	public function execSQL ($sql, $args) {
+	public function execSQL ($sql, $args=[]) {
 		try {
-			if (!$this->conn_database->inTransaction()) { $this->conn_database->beginTransaction(); }
-			{
-				$stm = $this->conn_database->prepare($sql);
-				$stm->execute($args);
-				$res = $stm->fetchAll(\PDO::FETCH_ASSOC);
-			}
-			if ($this->conn_database->inTransaction()) { $this->conn_database->commit(); }
+			$stm = $this->conn_database->prepare($sql);
+			$stm->execute($args);
+			$res = $stm->fetchAll(\PDO::FETCH_ASSOC);
 			return $res;
 		} catch (\PDOException $e) {
 			if ($this->conn_database->inTransaction()) { $this->conn_database->rollback(); }

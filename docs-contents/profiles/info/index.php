@@ -56,11 +56,13 @@ if (false) {
 } elseif ($_SERVER['REQUEST_METHOD']=='POST') {
 	$resource = json_decode(file_get_contents('php://input'), TRUE);
 	error_log(var_export($resource, 1));
+	$proc->execSQL('BEGIN;');
 	$proc->execSQL('UPDATE vw_app_user_contact SET app_username = ?, app_email = ? WHERE app_userid = ?;', [
 		$resource['name'],
 		$resource['email'],
 		$_SESSION['uid'],
 	]);
+	$proc->execSQL('COMMIT;');
 	http_response_code(204);
 	if (explode(';', $_SERVER['HTTP_ACCEPT'])[0]=='application/json') {
 		http_response_code(200);
