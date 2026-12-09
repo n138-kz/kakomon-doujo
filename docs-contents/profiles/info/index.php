@@ -32,8 +32,8 @@ $content['data'] = [
 ];
 $content['data']['configured']['name'] = 'テストユーザ';
 $content['data']['configured']['email'] = 'test1@example.org';
-$content['data']['alignment']['configured']['name'] = 'テストDiscordユーザ';
-$content['data']['alignment']['configured']['email'] = 'test1-discord@example.org';
+$content['data']['alignment']['discord']['name'] = 'テストDiscordユーザ';
+$content['data']['alignment']['discord']['email'] = 'test1-discord@example.org';
 
 header('Content-Type: application/json');
 echo json_encode($content);
