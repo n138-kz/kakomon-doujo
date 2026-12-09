@@ -63,11 +63,14 @@ if (false) {
 		exit();
 	}
 	$proc->execSQL('BEGIN;');
-	$proc->execSQL('UPDATE vw_app_user_contact SET app_username = ?, app_email = ? WHERE app_userid = ?;', [
+	error_log(var_export($proc->execSQL('UPDATE vw_app_user_contact SET app_username = ?, app_email = ? WHERE app_userid = ?;', [
 		$resource['name'],
 		$resource['email'],
 		$_SESSION['uid'],
-	]);
+	]),1));
+	error_log(var_export($proc->execSQL('UPDATE app_user SET role = role | 3 WHERE id = ?;', [
+		$_SESSION['uid'],
+	]),1));
 	$proc->execSQL('COMMIT;');
 	http_response_code(204);
 	exit;
