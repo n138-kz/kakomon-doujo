@@ -54,8 +54,18 @@ if (false) {
 	}
 	exit;
 } elseif ($_SERVER['REQUEST_METHOD']=='POST') {
-	http_response_code(200);
-	echo json_encode($_POST);
+	$resource = json_decode(file_get_contents('php://input'), TRUE);
+	error_log(var_export($resource, 1));
+	$proc->execSQL('UPDATE vw_app_user_contact SET app_username = ?, app_email = ? WHERE app_userid = ?;', [
+		$resource['name'],
+		$resource['email'],
+		$_SESSION['uid'],
+	]);
+	http_response_code(204);
+	if (explode(';', $_SERVER['HTTP_ACCEPT'])[0]=='application/json') {
+		http_response_code(200);
+		echo json_encode($_POST);
+	}
 	exit;
 }
 http_response_code(204);
