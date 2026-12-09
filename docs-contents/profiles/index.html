@@ -27,11 +27,29 @@
 				<tbody>
 					<tr>
 						<th>Name</th>
-						<td><input type="text" autocomplete="name"></td>
+						<td><input type="text" autocomplete="name" data-name="name" value></td>
+						<td>
+							<input type="button" value="連携サービスから転記">
+							<select>
+								<option value="discord" selected>Discord</option>
+							</select>
+							<output></output>
+						</td>
 					</tr>
 					<tr>
 						<th>Email</th>
-						<td><input type="text" autocomplete="email"></td>
+						<td><input type="text" autocomplete="email" data-name="email" value></td>
+						<td>
+							<input type="button" value="連携サービスから転記">
+							<select>
+								<option value="discord" selected>Discord</option>
+							</select>
+							<output></output>
+						</td>
+					</tr>
+					<tr>
+						<th></th>
+						<td><input type="button" value="登録 / 更新"></td>
 					</tr>
 				</tbody>
 			</table>
