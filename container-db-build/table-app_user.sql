@@ -108,10 +108,12 @@ CREATE OR REPLACE VIEW vw_app_authn_session_active AS
 DROP VIEW IF EXISTS vw_app_user_contact;
 CREATE OR REPLACE VIEW vw_app_user_contact AS
     SELECT
+        id app_userid,
+        created_at,
+        updated_at,
         app_username,
         email app_email,
-        rawjson->>'global_name' discord_global_name,
-        rawjson->>'username' discord_username,
+        rawjson->>'global_name' discord_username,
         rawjson->>'email' discord_email
     FROM app_user;
 
