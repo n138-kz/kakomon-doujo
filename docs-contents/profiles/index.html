@@ -49,6 +49,36 @@
 
 			return res;
 		}
+		const updateUserInfo = async (postData) => {
+			let url = './info/';
+			let options = {};
+			let req = await fetch(url, {
+				method: 'POST',
+				headers: {
+					'Accept': 'application/json',
+					'Content-Type': 'application/json;utf-8',
+				},
+				body: JSON.stringify(postData),
+			});
+			let res = null;
+			console.log(req.status, req.statusText);
+
+			if (false) {
+			} else if (req.status === 401) {
+				location.replace('../auth/');
+				return;
+			} else {
+				res = await req.text();
+				if (res.length===0) {
+					console.warn(req.status, req.statusText, res);
+					return;
+				}
+				res = JSON.parse(res);
+				console.debug(res);
+			}
+
+			return res;
+		}
 		const mergeUserInfo = async () => {
 			user = JSON.parse(JSON.stringify(await fetchUserInfo()));
 			user.user = user.user ?? {};
