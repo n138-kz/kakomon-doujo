@@ -93,6 +93,10 @@
 				console.log(req.status, req.statusText);
 				if (req.status === 401) {
 					location.replace('../../auth/');
+					return;
+				} else if (req.status === 403) {
+					location.replace('../');
+					return;
 				} else if (req.status >= 500) {
 					document.getElementById('mondai').textContent='';
 					let d = [];
