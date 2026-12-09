@@ -30,10 +30,24 @@ $content['data'] = [
 		],
 	],
 ];
-$content['data']['configured']['name'] = 'テストユーザ';
-$content['data']['configured']['email'] = 'test1@example.org';
-$content['data']['alignment']['discord']['name'] = 'テストDiscordユーザ';
-$content['data']['alignment']['discord']['email'] = 'test1-discord@example.org';
+
+error_log(__FILE__.'#'.__LINE__.': '. var_export([
+	'content_type' => $_SERVER['HTTP_CONTENT_TYPE'],
+	'accept' => $_SERVER['HTTP_ACCEPT'],
+	'request_method' => $_SERVER['REQUEST_METHOD'],
+], 1));
+
+if (false) {
+} elseif ($_SERVER['REQUEST_METHOD']=='GET') {
+	$resource = $proc->execSQL('SELECT * FROM vw_app_user_contact WHERE app_userid = ?;', [$_SESSION['uid']])[0];
+	error_log(var_export($resource, 1));
+	$content['user'] = $resource;
+	$content['data']['configured']['name'] = $resource['app_username'] ?? NULL;
+	$content['data']['configured']['email'] = $resource['app_email'] ?? NULL;
+	$content['data']['alignment']['discord']['name'] = $resource['discord_username'] ?? NULL;
+	$content['data']['alignment']['discord']['email'] = $resource['discord_email'] ?? NULL;
+} elseif ($_SERVER['REQUEST_METHOD']=='POST') {
+}
 
 header('Content-Type: application/json');
 echo json_encode($content);
