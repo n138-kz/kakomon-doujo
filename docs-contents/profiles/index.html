@@ -159,7 +159,10 @@
 						d[d.length-2].appendChild(d[d.length-1]);d.pop();
 
 						d.push(document.createElement('td'));{
-							d[d.length-1].textContent = user.data.session.history[i].user_agent;
+							d.push(document.createElement('small'));{
+								d[d.length-1].textContent = user.data.session.history[i].user_agent;
+							}
+							d[d.length-2].appendChild(d[d.length-1]);d.pop();
 						}
 						d[d.length-2].appendChild(d[d.length-1]);d.pop();
 					}
