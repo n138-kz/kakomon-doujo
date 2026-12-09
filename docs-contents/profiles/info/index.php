@@ -29,6 +29,9 @@ $content['data'] = [
 			'email' => null ?? '',
 		],
 	],
+	'session' => [
+		'history' => null ?? [],
+	],
 ];
 
 error_log(__FILE__.'#'.__LINE__.': '. var_export([
@@ -46,6 +49,8 @@ if (false) {
 	$content['data']['configured']['email'] = $resource['app_email'] ?? NULL;
 	$content['data']['alignment']['discord']['name'] = $resource['discord_username'] ?? NULL;
 	$content['data']['alignment']['discord']['email'] = $resource['discord_email'] ?? NULL;
+	$resource = $proc->execSQL('SELECT id,userid,ip_address,user_agent,expires_in,created_at,updated_at FROM app_authn_session WHERE userid = ? ORDER BY created_at DESC;', [$_SESSION['uid']]);
+	$content['data']['session']['history'] = $resource ?? [];
 	http_response_code(204);
 	if (explode(';', $_SERVER['HTTP_ACCEPT'])[0]=='application/json') {
 		header('Content-Type: application/json');
