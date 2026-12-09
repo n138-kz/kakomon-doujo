@@ -102,6 +102,11 @@
 			Array.from(document.querySelectorAll('table td select')).map((e)=>{
 				e.dispatchEvent(new Event('change'));
 			});
+			document.querySelector('table td input[type=text][data-name=name]').value  = user.data.configured.name;
+			document.querySelector('table td input[type=text][data-name=email]').value = user.data.configured.email;
+			document.querySelector('table td output[data-name=userid]').value = user.user.app_userid;
+			document.querySelector('table td output[data-name=created_at]').value = user.user.created_at;
+			document.querySelector('table td output[data-name=updated_at]').value = user.user.updated_at;
 		}
 		const commitUserInfo = async () => {
 			const d = {};
@@ -156,6 +161,18 @@
 							</select>
 							<output></output>
 						</td>
+					</tr>
+					<tr>
+						<th>ID</th>
+						<td colspan="2"><output data-name="userid"></td>
+					</tr>
+					<tr>
+						<th>作成日時</th>
+						<td colspan="2"><output data-name="created_at"></td>
+					</tr>
+					<tr>
+						<th>更新日時</th>
+						<td colspan="2"><output data-name="updated_at"></td>
 					</tr>
 					<tr>
 						<th></th>
