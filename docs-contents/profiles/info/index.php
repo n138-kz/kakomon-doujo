@@ -72,8 +72,6 @@ if (false) {
 	http_response_code(204);
 	exit;
 } elseif ($_SERVER['REQUEST_METHOD']=='DELETE') {
-	$resource = json_decode(file_get_contents('php://input'), TRUE);
-	error_log(var_export($resource, 1));
 	http_response_code(403);
 }
 http_response_code(405);
