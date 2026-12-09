@@ -74,6 +74,27 @@
 				e.dispatchEvent(new Event('change'));
 			});
 		}
+		const commitUserInfo = async () => {
+			const d = {};
+			d.name = 'table td input[type=text][data-name=name]';
+			d.email = 'table td input[type=text][data-name=email]';
+			if (document.querySelectorAll(d.name).length  !== 1 ) { return; }
+			if (document.querySelectorAll(d.email).length !== 1 ) { return; }
+
+			d.name = document.querySelector(d.name);
+			d.email = document.querySelector(d.email);
+			d.name.style.backgroundColor = 'unset';
+			d.email.style.backgroundColor = 'unset';
+			if (d.name.value.trim().length === 0 || d.email.value.trim().length === 0) {
+				if (d.name.value.trim().length  === 0) { d.name.style.backgroundColor  = 'red'; }
+				if (d.email.value.trim().length === 0) { d.email.style.backgroundColor = 'red'; }
+				return;
+			}
+			updateUserInfo({
+				name: d.name.value,
+				email: d.email.value,
+			});
+		}
 		document.addEventListener('DOMContentLoaded', mergeUserInfo);
 	</script>
 </head>
