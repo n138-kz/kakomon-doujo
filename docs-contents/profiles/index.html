@@ -67,6 +67,9 @@
 			} else if (req.status === 401) {
 				location.replace('../auth/');
 				return;
+			} else if (req.status === 204) {
+				location.replace(location.href.split('?')[0]);
+				return;
 			} else {
 				res = await req.text();
 				if (res.length===0) {
@@ -76,8 +79,6 @@
 				res = JSON.parse(res);
 				console.debug(res);
 			}
-
-			location.replace(location.href.split('?')[0]);
 
 			return res;
 		}
