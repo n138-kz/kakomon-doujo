@@ -28,53 +28,6 @@ CREATE TABLE IF NOT EXISTS InstallationTechnicianDigitalClass1_user (
         ON UPDATE CASCADE
 );
 
--- チェック用トリガー関数
-CREATE OR REPLACE FUNCTION check_itdc1_user_role()
-RETURNS TRIGGER AS $$
-DECLARE
-    parent_role INT;
-BEGIN
-    SELECT role INTO parent_role FROM app_user WHERE id = NEW.id;
-
-    -- 親レコードが存在し、かつ自身のroleが親のrole未満の場合はエラー
-    IF FOUND AND NEW.role < parent_role THEN
-        RAISE EXCEPTION 'InstallationTechnicianDigitalClass1_user.role (%) must be greater than or equal to app_user.role (%)', NEW.role, parent_role;
-    END IF;
-
-    RETURN NEW;
-END;
-$$ LANGUAGE plpgsql;
-
--- 子テーブルへのトリガー設定
-CREATE TRIGGER trg_check_itdc1_user_role
-BEFORE INSERT OR UPDATE OF role ON InstallationTechnicianDigitalClass1_user
-FOR EACH ROW
-EXECUTE FUNCTION check_itdc1_user_role();
-
--- 同期用トリガー関数
-CREATE OR REPLACE FUNCTION sync_itdc1_user_role_from_parent()
-RETURNS TRIGGER AS $$
-BEGIN
-    -- app_user.role が変更された場合のみ処理
-    IF NEW.role IS DISTINCT FROM OLD.role THEN
-        UPDATE InstallationTechnicianDigitalClass1_user
-        SET
-            role = NEW.role,
-            updated_at = CURRENT_TIMESTAMP
-        WHERE id = NEW.id
-          AND role < NEW.role; -- 子側のroleが親の新しいrole未満の場合のみ更新
-    END IF;
-
-    RETURN NEW;
-END;
-$$ LANGUAGE plpgsql;
-
--- 親テーブル（app_user）へのトリガー設定
-CREATE TRIGGER trg_sync_itdc1_user_role
-AFTER UPDATE OF role ON app_user
-FOR EACH ROW
-EXECUTE FUNCTION sync_itdc1_user_role_from_parent();
-
 DROP TABLE IF EXISTS InstallationTechnicianDigitalClass1_category CASCADE;
 CREATE TABLE IF NOT EXISTS InstallationTechnicianDigitalClass1_category (
     id integer primary key,
@@ -383,5 +336,54 @@ CREATE OR REPLACE VIEW vw_InstallationTechnicianDigitalClass1_category3_exam_rou
 
         -- 2. 「第◯回」を数値にして並べる
         CAST(SUBSTRING(o FROM '第([0-9]+)回') AS INTEGER) ASC;
+
+COMMIT;
+
+BEGIN;
+
+-- 1. 子テーブル側のチェック関数（親 >= 子 を強制）
+CREATE OR REPLACE FUNCTION check_itdc1_user_role()
+RETURNS TRIGGER AS $$
+DECLARE
+    parent_role INT;
+BEGIN
+    SELECT role INTO parent_role FROM app_user WHERE id = NEW.id;
+
+    IF FOUND AND NEW.role > parent_role THEN
+        RAISE EXCEPTION 'InstallationTechnicianDigitalClass1_user.role (%) must be less than or equal to app_user.role (%)', NEW.role, parent_role;
+    END IF;
+
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+-- 2. 親テーブル更新時の自動同期関数（親が子より小さくなったら、子を親に合わせる）
+CREATE OR REPLACE FUNCTION sync_itdc1_user_role_from_parent()
+RETURNS TRIGGER AS $$
+BEGIN
+    IF NEW.role IS DISTINCT FROM OLD.role THEN
+        UPDATE InstallationTechnicianDigitalClass1_user
+        SET
+            role = NEW.role,
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = NEW.id
+          AND role > NEW.role;
+    END IF;
+
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+-- 子テーブルへのトリガー設定
+CREATE TRIGGER trg_check_itdc1_user_role
+BEFORE INSERT OR UPDATE OF role ON InstallationTechnicianDigitalClass1_user
+FOR EACH ROW
+EXECUTE FUNCTION check_itdc1_user_role();
+
+-- 親テーブル（app_user）へのトリガー設定
+CREATE TRIGGER trg_sync_itdc1_user_role
+AFTER UPDATE OF role ON app_user
+FOR EACH ROW
+EXECUTE FUNCTION sync_itdc1_user_role_from_parent();
 
 COMMIT;
