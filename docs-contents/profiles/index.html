@@ -49,33 +49,32 @@
 
 			return res;
 		}
-		window.addEventListener('DOMContentLoaded', async ()=>{
-			{
-				user = JSON.parse(JSON.stringify(await fetchUserInfo()));
-				user.user = user.user ?? {};
-				user.user.id = user.user.id ?? -1;
-				user.user.created_at = user.user.created_at ?? -1;
-				user.user.updated_at = user.user.updated_at ?? -1;
-				user.data = user.data ?? {};
-				user.data.configured = user.data.configured ?? {};
-				user.data.configured.name  = user.data.configured.name  ?? {};
-				user.data.configured.email = user.data.configured.email ?? {};
-				user.data.alignment  = user.data.alignment  ?? {};
-				user.data.alignment.discord = user.data.alignment.discord ?? {};
-				user.data.alignment.discord.name  = user.data.alignment.discord.name  ?? {};
-				user.data.alignment.discord.email = user.data.alignment.discord.email ?? {};
-				Array.from(document.querySelectorAll('table td input[value*="登録"],table td input[value*="更新"]')).map((e)=>{
-					if (user.user.created_at===user.user.updated_at) {
-						e.value = '登録';
-					} else {
-						e.value = '更新';
-					}
-				});
-				Array.from(document.querySelectorAll('table td select')).map((e)=>{
-					e.dispatchEvent(new Event('change'));
-				});
-			}
-		});
+		const mergeUserInfo = async () => {
+			user = JSON.parse(JSON.stringify(await fetchUserInfo()));
+			user.user = user.user ?? {};
+			user.user.id = user.user.id ?? -1;
+			user.user.created_at = user.user.created_at ?? -1;
+			user.user.updated_at = user.user.updated_at ?? -1;
+			user.data = user.data ?? {};
+			user.data.configured = user.data.configured ?? {};
+			user.data.configured.name  = user.data.configured.name  ?? {};
+			user.data.configured.email = user.data.configured.email ?? {};
+			user.data.alignment  = user.data.alignment  ?? {};
+			user.data.alignment.discord = user.data.alignment.discord ?? {};
+			user.data.alignment.discord.name  = user.data.alignment.discord.name  ?? {};
+			user.data.alignment.discord.email = user.data.alignment.discord.email ?? {};
+			Array.from(document.querySelectorAll('table td input[value*="登録"],table td input[value*="更新"]')).map((e)=>{
+				if (user.user.created_at===user.user.updated_at) {
+					e.value = '登録';
+				} else {
+					e.value = '更新';
+				}
+			});
+			Array.from(document.querySelectorAll('table td select')).map((e)=>{
+				e.dispatchEvent(new Event('change'));
+			});
+		}
+		document.addEventListener('DOMContentLoaded', mergeUserInfo);
 	</script>
 </head>
 <body>
