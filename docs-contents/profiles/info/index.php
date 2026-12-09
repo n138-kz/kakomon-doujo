@@ -46,9 +46,10 @@ if (false) {
 	$content['data']['configured']['email'] = $resource['app_email'] ?? NULL;
 	$content['data']['alignment']['discord']['name'] = $resource['discord_username'] ?? NULL;
 	$content['data']['alignment']['discord']['email'] = $resource['discord_email'] ?? NULL;
+	header('Content-Type: application/json');
+	http_response_code(200);
+	echo json_encode($content);
+	exit;
 } elseif ($_SERVER['REQUEST_METHOD']=='POST') {
 }
-
-header('Content-Type: application/json');
-echo json_encode($content);
-exit;
+http_response_code(204);
