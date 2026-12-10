@@ -81,10 +81,10 @@ if (false) {
 	exit;
 } elseif ($_SERVER['REQUEST_METHOD']=='DELETE') {
 	$proc->execSQL('BEGIN;');
-	$proc->execSQL('UPDATE app_user SET role = 0 WHERE app_userid = ?;', [
+	$proc->execSQL('DELETE FROM app_user WHERE id = ?;', [
 		$_SESSION['uid'],
 	]);
 	$proc->execSQL('COMMIT;');
-	http_response_code(403);
+	http_response_code(204);
 }
 http_response_code(405);
