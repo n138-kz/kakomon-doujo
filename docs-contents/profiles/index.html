@@ -85,6 +85,7 @@
 		const mergeUserInfo = async () => {
 			user = JSON.parse(JSON.stringify(await fetchUserInfo()));
 			user.user = user.user ?? {};
+			user.user.app_userid = user.user.app_userid ?? '';
 			user.user.created_at = user.user.created_at ?? -1;
 			user.user.updated_at = user.user.updated_at ?? -1;
 			user.data = user.data ?? {};
