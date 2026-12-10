@@ -741,10 +741,22 @@ class exapi {
 			error_log('#'.__LINE__.' '.var_export($res, true));
 
 			try {
-				$sql = 'INSERT INTO ipinfo_history(ip,rawjson) VALUES (?,?)';
 				$this->conn_database->beginTransaction();
-				$stm = $this->conn_database->prepare($sql);
-				$res = $stm->execute([$ipaddress, json_encode($res)]);
+				{
+					$sql = 'SELECT ip FROM ipinfo_history WHERE ip = ?;';
+					$stm = $this->conn_database->prepare($sql);
+					$res = $stm->execute([$ipaddress]);
+
+					if ($stm->rowCount()>0) {
+						$sql = 'UPDATE ipinfo_history SET rawjson=? WHERE ip=?';
+						$stm = $this->conn_database->prepare($sql);
+						$res = $stm->execute([json_encode($res_fetched), $ipaddress]);
+					} else {
+						$sql = 'INSERT INTO ipinfo_history(ip,rawjson) VALUES (?,?)';
+						$stm = $this->conn_database->prepare($sql);
+						$res = $stm->execute([$ipaddress, json_encode($res_fetched)]);
+					}
+				}
 				$this->conn_database->commit();
 			} catch (\PDOException $e) {
 				$this->conn_database->rollback();
