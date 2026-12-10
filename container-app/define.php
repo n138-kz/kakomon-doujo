@@ -679,8 +679,9 @@ class exapi {
 			$this->conn_database->commit();
 			$cache = $stm->rowCount();
 			if ($cache>0) {
-				$res_fetched = $stm->fetch();
-				$res_fetched = json_decode($res_fetched[0], true);
+				$res_fetched = $stm->fetch(\PDO::FETCH_ASSOC);
+				$res_fetched['rawjson'] = json_decode($res_fetched['rawjson'], true);
+				$res_fetched = $res_fetched['rawjson'];
 			}
 		} catch (\PDOException $e) {
 			$this->conn_database->rollback();
