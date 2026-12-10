@@ -671,7 +671,7 @@ class exapi {
 			return [ 'bogon' => true, 'ip' => $ipaddress, 'resolver' => 'local php:'.phpversion() ];
 		}
 
-		$sql = 'SELECT rawjson FROM ipinfo_history WHERE ip=?';
+		$sql = "SELECT rawjson FROM ipinfo_history WHERE updated_at > CURRENT_TIMESTAMP - INTERVAL '1 week' AND ip=?";
 		try {
 			$this->conn_database->beginTransaction();
 			$stm = $this->conn_database->prepare($sql);
