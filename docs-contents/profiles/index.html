@@ -271,8 +271,8 @@
 						<th>Name</th>
 						<td><input type="text" autocomplete="name" data-name="name" value onchange="this.style.backgroundColor = 'unset';"></td>
 						<td>
-							<input type="button" value="連携サービスから転記" onclick="this.parentNode.parentNode.querySelector('input[type=text]').dispatchEvent(new Event('change'));this.parentNode.parentNode.querySelector('input[type=text]').value=this.parentNode.querySelector('output').textContent">
-							<select onchange="try { this.parentNode.querySelector('output').textContent=user.data.alignment[this.value].name ?? ''; } catch (error) { this.parentNode.querySelector('output').textContent = '';}">
+							<input type="button" value="連携サービスから転記" onclick="this.parentNode.parentNode.querySelector('input[type=text]').dispatchEvent(new Event('change'));this.parentNode.parentNode.querySelector('input[type=text]').value=this.parentNode.querySelector('output').dataset.value">
+							<select onchange="try { this.parentNode.querySelector('output').dataset.value=user.data.alignment[this.value].name ?? '';this.parentNode.querySelector('output').textContent=user.data.alignment[this.value].name ?? ''; } catch (error) { this.parentNode.querySelector('output').dataset.value=null;this.parentNode.querySelector('output').textContent = '';}">
 								<option value="discord" selected>Discord</option>
 							</select>
 							<output></output>
@@ -282,8 +282,8 @@
 						<th>Email</th>
 						<td><input type="text" autocomplete="email" data-name="email" value onchange="this.style.backgroundColor = 'unset';"></td>
 						<td>
-							<input type="button" value="連携サービスから転記" onclick="this.parentNode.parentNode.querySelector('input[type=text]').dispatchEvent(new Event('change'));this.parentNode.parentNode.querySelector('input[type=text]').value=this.parentNode.querySelector('output').textContent">
-							<select onchange="try { this.parentNode.querySelector('output').textContent=user.data.alignment[this.value].email.replace(/.*@/, '*****@') ?? ''; } catch (error) { this.parentNode.querySelector('output').textContent = '';}">
+							<input type="button" value="連携サービスから転記" onclick="this.parentNode.parentNode.querySelector('input[type=text]').dispatchEvent(new Event('change'));this.parentNode.parentNode.querySelector('input[type=text]').value=this.parentNode.querySelector('output').dataset.value">
+							<select onchange="try { this.parentNode.querySelector('output').dataset.value=user.data.alignment[this.value].email ?? null;this.parentNode.querySelector('output').textContent=user.data.alignment[this.value].email.replace(/.*@/, '*****@') ?? ''; } catch (error) { this.parentNode.querySelector('output').dataset.value = null;this.parentNode.querySelector('output').textContent = '';}">
 								<option value="discord" selected>Discord</option>
 							</select>
 							<output></output>
