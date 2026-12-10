@@ -143,12 +143,16 @@
 					const e = user.data.session.history[i];
 					d.push(document.createElement('tr'));{
 						d.push(document.createElement('td'));{
-					console.log(e);
-							d.push(document.createTextNode(new Date(e.created_at).toLocaleString()));
+							d[d.length-1].style.width = '150px';
+							d.push(document.createElement('small'));{
+								d[d.length-1].textContent = new Date(e.created_at).toLocaleString();
+							}
 							d[d.length-2].appendChild(d[d.length-1]);d.pop();
 							d.push(document.createElement('br'));
 							d[d.length-2].appendChild(d[d.length-1]);d.pop();
-							d.push(document.createTextNode(new Date(e.updated_at).toLocaleString()));
+							d.push(document.createElement('small'));{
+								d[d.length-1].textContent = new Date(e.created_at).toLocaleString();
+							}
 							d[d.length-2].appendChild(d[d.length-1]);d.pop();
 						}
 						d[d.length-2].appendChild(d[d.length-1]);d.pop();
