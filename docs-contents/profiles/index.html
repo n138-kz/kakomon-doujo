@@ -209,6 +209,55 @@
 		}
 		document.addEventListener('DOMContentLoaded', mergeUserInfo);
 	</script>
+	<script>
+		const deleteAllCookies = () => {
+			const cookies = document.cookie.split(';');
+
+			for (const cookie of cookies) {
+				const eqPos = cookie.indexOf('=');
+				const name = (eqPos > -1 ? cookie.slice(0, eqPos) : cookie).trim();
+				if (!name) continue;
+
+				/* 現在のパスおよびルートパス向けに削除 */
+				document.cookie = `${name}=; max-age=0; path=/`;
+				document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/`;
+			}
+		}
+
+		const deleteUser = async () => {
+			let url = './info/index.php';
+			let options = {};
+			let req = await fetch(url, {
+				method: 'DELETE',
+				headers: {
+					'Accept': 'application/json',
+					'Content-Type': 'application/json;utf-8',
+				},
+			});
+			let res = null;
+			console.log(req.status, req.statusText, req);
+
+			if (false) {
+			} else if (req.status === 401) {
+				location.replace('../auth/');
+				return;
+			} else if (req.status === 204) {
+				location.replace(location.href.split('?')[0]);
+				deleteAllCookies();
+				return;
+			} else {
+				res = await req.text();
+				if (res.length===0) {
+					console.warn(req.status, req.statusText, res);
+					return;
+				}
+				res = JSON.parse(res);
+				console.debug(res);
+			}
+
+			return res;
+		}
+	</script>
 </head>
 <body>
 	<h1><a href="https://n138-kz.github.io">n138.jp</a></h1>
@@ -260,7 +309,7 @@
 				<tbody>
 					<tr>
 						<th></th>
-						<td><input type="button" value="アカウント削除"></td>
+						<td><input type="button" value="アカウント削除" onclick="deleteUser()"></td>
 					</tr>
 				</tbody>
 				<tbody id="session_histories"></tbody>

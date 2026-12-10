@@ -84,7 +84,11 @@ if (false) {
 	$proc->execSQL('DELETE FROM app_user WHERE id = ?;', [
 		$_SESSION['uid'],
 	]);
+	$_SESSION = [];
 	$proc->execSQL('COMMIT;');
 	http_response_code(204);
+	exit;
 }
+header('Content-Type: application/json');
+echo json_encode([]);
 http_response_code(405);
