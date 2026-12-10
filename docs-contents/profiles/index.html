@@ -225,34 +225,36 @@
 		}
 
 		const deleteUser = async () => {
-			let url = './info/index.php';
-			let options = {};
-			let req = await fetch(url, {
-				method: 'DELETE',
-				headers: {
-					'Accept': 'application/json',
-					'Content-Type': 'application/json;utf-8',
-				},
-			});
-			let res = null;
-			console.log(req.status, req.statusText, req);
+			if (window.confirm('アカウント削除しますか？')) {
+				let url = './info/index.php';
+				let options = {};
+				let req = await fetch(url, {
+					method: 'DELETE',
+					headers: {
+						'Accept': 'application/json',
+						'Content-Type': 'application/json;utf-8',
+					},
+				});
+				let res = null;
+				console.log(req.status, req.statusText, req);
 
-			if (false) {
-			} else if (req.status === 401) {
-				location.replace('../auth/');
-				return;
-			} else if (req.status === 204) {
-				location.replace(location.href.split('?')[0]);
-				deleteAllCookies();
-				return;
-			} else {
-				res = await req.text();
-				if (res.length===0) {
-					console.warn(req.status, req.statusText, res);
+				if (false) {
+				} else if (req.status === 401) {
+					location.replace('../auth/');
 					return;
+				} else if (req.status === 204) {
+					location.replace(location.href.split('?')[0]);
+					deleteAllCookies();
+					return;
+				} else {
+					res = await req.text();
+					if (res.length===0) {
+						console.warn(req.status, req.statusText, res);
+						return;
+					}
+					res = JSON.parse(res);
+					console.debug(res);
 				}
-				res = JSON.parse(res);
-				console.debug(res);
 			}
 
 			return res;
