@@ -7,7 +7,7 @@
 	<link rel="stylesheet" type="text/css" href="../@lib/master.css" />
 	<meta http-equiv="refresh" content="300">
 	<style>
-		#auth, #info {
+		#auth, #info, #link {
 			background-color: white;
 			width: 80%;
 			margin: 0 auto;
@@ -255,11 +255,37 @@
 			});
 		});
 		const proc_authncheck = async () => {
+			document.getElementById('link').textContent=null;
+
 			const req = await fetch('./checkauthz/');
 			console.warn(req.url, req.status, req.statusText);
+
 			if ( false ) {
 			} else if ( req.status == 204 ) {
 				Array.from(document.querySelectorAll('a[href*="logout"]')).map((e)=>e.textContent='> logout');
+				const l_link = [];
+				l_link.push({url: '../0/', name: '問題集TOP'});
+				l_link.push({url: '../profiles/', name: 'プロファイル'});
+				const d_link = [];
+				d_link.push(document.createElement('ul')); {
+					d_link[d_link.length-1].style.marginBlockStart = 'unset';
+					for (let i=0;i<l_link.length;i++) {
+						d_link.push(document.createElement('li')); {
+							d_link.push(document.createElement('a')); {
+								console.log(l_link[i]);
+								d_link[d_link.length-1].target = '_self';
+								d_link[d_link.length-1].href = l_link[i].url;
+								d_link[d_link.length-1].textContent = l_link[i].name;
+							}
+							d_link[d_link.length-2].appendChild(d_link[d_link.length-1]);
+							d_link.pop();
+						}
+						d_link[d_link.length-2].appendChild(d_link[d_link.length-1]);
+						d_link.pop();
+					}
+				}
+				document.getElementById('link').appendChild(d_link[0]);
+				d_link.pop();
 				return;
 			} else if ( req.status == 401 ) {
 				Array.from(document.querySelectorAll('a[href*="logout"]')).map((e)=>e.textContent=null);
@@ -283,5 +309,6 @@
 		<p><img src="https://api.qrserver.com/v1/create-qr-code/?data=_" class="qrcode" alt=""></p>
 		<p><a href="./?logout=" target="_self"></a></p>
 	</div>
+	<div id="link"></div>
 </body>
 </html>
