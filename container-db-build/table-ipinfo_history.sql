@@ -55,3 +55,20 @@ CREATE OR REPLACE TRIGGER trg_set_default_ip_in_rawjson
     EXECUTE FUNCTION set_default_ip_in_rawjson();
 
 COMMIT;
+
+BEGIN;
+DROP VIEW IF EXISTS vw_ipinfo_history;
+CREATE OR REPLACE VIEW vw_ipinfo_history AS
+SELECT
+    ip,
+    COALESCE(NULLIF(rawjson->>'asn', ''), 'AS65535') AS asn,
+    COALESCE(NULLIF(rawjson->>'as_name', ''), 'local') AS as_name,
+    COALESCE(NULLIF(rawjson->>'as_domain', ''), 'local') AS as_domain,
+    rawjson->>'continent_code' AS continent_code,
+    rawjson->>'country_code' AS country_code,
+    rawjson->>'continent' AS continent,
+    rawjson->>'country' AS country
+FROM
+    ipinfo_history;
+SELECT * FROM vw_ipinfo_history;
+COMMIT;
