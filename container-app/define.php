@@ -691,6 +691,21 @@ class exapi {
 		}
 
 		if ($cache==0) {
+			$url = "https://ipinfo.io/{$ipaddress}/json";
+
+			$res = file_get_contents($url, false, $context);
+			error_log("{$url}: fetched size: ".strlen($res)." bytes");
+			$res = $res ? json_decode($res, true) : null;
+			$res = isset($res['ip']) ? $res : null;
+
+			if (is_null($res)) {
+				error_log('#'.__LINE__.' '.var_export($res, true));
+				return null;
+			}
+			$res_fetched = [];
+			$res_fetched = array_merge($res_fetched, $res);
+			error_log('#'.__LINE__.' '.var_export($res, true));
+
 			$url = "https://api.ipinfo.io/lite/{$ipaddress}";
 
 			if (!isset($this->config['external']['ipinfo']['scheme'])||!isset($this->config['external']['ipinfo']['token'])) {
@@ -712,21 +727,6 @@ class exapi {
 			];
 
 			$context = stream_context_create($options);
-
-			$res = file_get_contents($url, false, $context);
-			error_log("{$url}: fetched size: ".strlen($res)." bytes");
-			$res = $res ? json_decode($res, true) : null;
-			$res = isset($res['ip']) ? $res : null;
-
-			if (is_null($res)) {
-				error_log('#'.__LINE__.' '.var_export($res, true));
-				return null;
-			}
-			$res_fetched = [];
-			$res_fetched = array_merge($res_fetched, $res);
-			error_log('#'.__LINE__.' '.var_export($res, true));
-
-			$url = "https://ipinfo.io/{$ipaddress}/json";
 
 			$res = file_get_contents($url, false, $context);
 			error_log("{$url}: fetched size: ".strlen($res)." bytes");
