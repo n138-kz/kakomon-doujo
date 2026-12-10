@@ -64,10 +64,14 @@ SELECT
     COALESCE(NULLIF(rawjson->>'asn', ''), 'AS65535') AS asn,
     COALESCE(NULLIF(rawjson->>'as_name', ''), 'local') AS as_name,
     COALESCE(NULLIF(rawjson->>'as_domain', ''), 'local') AS as_domain,
-    rawjson->>'continent_code' AS continent_code,
-    rawjson->>'country_code' AS country_code,
+    rawjson->>'timezone' AS timezone,
     rawjson->>'continent' AS continent,
-    rawjson->>'country' AS country
+    rawjson->>'country' AS country,
+    rawjson->>'region' AS region,
+    rawjson->>'postal' AS postal,
+    rawjson->>'city' AS city,
+    rawjson->>'loc' AS loc,
+    rawjson->>'hostname' AS hostname
 FROM
     ipinfo_history;
 SELECT * FROM vw_ipinfo_history;
