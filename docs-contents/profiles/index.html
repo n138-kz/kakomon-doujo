@@ -68,6 +68,10 @@
 				location.replace('../auth/');
 				return;
 			} else if (req.status === 204) {
+				if (user.data.configured.name.length===0||user.data.configured.email.length===0) {
+					location.replace('../0/');
+					return;
+				}
 				location.replace(location.href.split('?')[0]);
 				return;
 			} else {
@@ -97,7 +101,7 @@
 			user.data.alignment.discord.name  = user.data.alignment.discord.name  ?? {};
 			user.data.alignment.discord.email = user.data.alignment.discord.email ?? {};
 			Array.from(document.querySelectorAll('table td input[value*="登録"],table td input[value*="更新"]')).map((e)=>{
-				if (user.user.created_at===user.user.updated_at) {
+				if (user.data.configured.name.length===0||user.data.configured.email.length===0) {
 					e.value = '登録';
 				} else {
 					e.value = '更新';
