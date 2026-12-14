@@ -30,6 +30,18 @@ CREATE TABLE IF NOT EXISTS app_user (
         CHECK (role >= 0 AND role <= 63)
 );
 
+CREATE TABLE IF NOT EXISTS app_user_connections_discord (
+    id uuid primary key,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    rawjson JSONB NOT NULL DEFAULT '{}',
+    CONSTRAINT fk_userid
+        FOREIGN KEY (id)
+        REFERENCES app_user(id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE
+);
+
 DROP TABLE IF EXISTS app_authn_session CASCADE;
 CREATE TABLE IF NOT EXISTS app_authn_session (
     id serial primary key,
