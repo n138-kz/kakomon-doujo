@@ -18,7 +18,7 @@ CREATE TABLE IF NOT EXISTS IF NOT EXISTS app_user_role (
 
 DROP TABLE IF EXISTS app_user CASCADE;
 CREATE TABLE IF NOT EXISTS app_user (
-    id uuid primary key default gen_random_uuid(),
+    id uuid PRIMARY KEY default gen_random_uuid(),
     email text,
     app_username text,
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
@@ -31,7 +31,7 @@ CREATE TABLE IF NOT EXISTS app_user (
 );
 
 CREATE TABLE IF NOT EXISTS app_user_connections_discord (
-    id uuid primary key,
+    id uuid PRIMARY KEY,
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     rawjson JSONB NOT NULL DEFAULT '{}',
@@ -44,7 +44,7 @@ CREATE TABLE IF NOT EXISTS app_user_connections_discord (
 
 DROP TABLE IF EXISTS app_authn_session CASCADE;
 CREATE TABLE IF NOT EXISTS app_authn_session (
-    id serial primary key,
+    id serial PRIMARY KEY,
     userid uuid not null,
     ip_address inet not null default '::1'::inet,
     user_agent text not null,
@@ -62,7 +62,7 @@ CREATE TABLE IF NOT EXISTS app_authn_session (
 
 DROP TABLE IF EXISTS app_s3storage_key CASCADE;
 CREATE TABLE IF NOT EXISTS app_s3storage_key (
-    id serial primary key,
+    id serial PRIMARY KEY,
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     Bucket text not null,
