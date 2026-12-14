@@ -173,6 +173,7 @@
 									d[d.length-1].textContent = e.ip_address;
 								}
 								d[d.length-1].href = `https://ipinfo.io/${e.ip_address}`;
+								d[d.length-1].setAttribute('onclick', `window.open(this.href, 'ipinfo.io', 'noopener,noreferrer,width=500,height=300'); return false;return false;`);
 							}
 							d[d.length-2].appendChild(d[d.length-1]);d.pop();
 						}
