@@ -25,7 +25,7 @@ CREATE TABLE IF NOT EXISTS app_user (
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     rawjson JSONB NOT NULL DEFAULT '{}',
     deleted BOOLEAN DEFAULT false,
-    role INT not null default 0,
+    role INT NOT NULL default 0,
     CONSTRAINT chk_role_range
         CHECK (role >= 0 AND role <= 63)
 );
@@ -45,12 +45,12 @@ CREATE TABLE IF NOT EXISTS app_user_connections_discord (
 DROP TABLE IF EXISTS app_authn_session CASCADE;
 CREATE TABLE IF NOT EXISTS app_authn_session (
     id serial PRIMARY KEY,
-    userid uuid not null,
-    ip_address inet not null default '::1'::inet,
-    user_agent text not null,
+    userid uuid NOT NULL,
+    ip_address inet NOT NULL default '::1'::inet,
+    user_agent text NOT NULL,
     payload JSONB NOT NULL DEFAULT '{}',
-    session_id uuid not null unique default gen_random_uuid(),
-    expires_in INT not null DEFAULT (1::int4 << 31),
+    session_id uuid NOT NULL unique default gen_random_uuid(),
+    expires_in INT NOT NULL DEFAULT (1::int4 << 31),
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT fk_userid
@@ -65,12 +65,12 @@ CREATE TABLE IF NOT EXISTS app_s3storage_key (
     id serial PRIMARY KEY,
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
-    Bucket text not null,
-    ObjectURL text unique not null,
-    ProxiedObjectURL text unique not null,
-    Key text not null,
-    ETag text not null,
-    MIMEType text not null default 'text/plain'
+    Bucket text NOT NULL,
+    ObjectURL text unique NOT NULL,
+    ProxiedObjectURL text unique NOT NULL,
+    Key text NOT NULL,
+    ETag text NOT NULL,
+    MIMEType text NOT NULL default 'text/plain'
 );
 
 -- INITIAL DATA
