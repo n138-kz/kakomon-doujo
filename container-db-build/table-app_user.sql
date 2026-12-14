@@ -18,20 +18,20 @@ CREATE TABLE IF NOT EXISTS IF NOT EXISTS app_user_role (
 
 DROP TABLE IF EXISTS app_user CASCADE;
 CREATE TABLE IF NOT EXISTS app_user (
-    id uuid PRIMARY KEY default gen_random_uuid(),
-    email text,
-    app_username text,
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    email TEXT,
+    app_username TEXT,
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     rawjson JSONB NOT NULL DEFAULT '{}',
     deleted BOOLEAN DEFAULT false,
-    role INT NOT NULL default 0,
+    role INT NOT NULL DEFAULT 0,
     CONSTRAINT chk_role_range
         CHECK (role >= 0 AND role <= 63)
 );
 
 CREATE TABLE IF NOT EXISTS app_user_connections_discord (
-    id uuid PRIMARY KEY,
+    id UUID PRIMARY KEY,
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     rawjson JSONB NOT NULL DEFAULT '{}',
@@ -45,11 +45,11 @@ CREATE TABLE IF NOT EXISTS app_user_connections_discord (
 DROP TABLE IF EXISTS app_authn_session CASCADE;
 CREATE TABLE IF NOT EXISTS app_authn_session (
     id serial PRIMARY KEY,
-    userid uuid NOT NULL,
-    ip_address inet NOT NULL default '::1'::inet,
-    user_agent text NOT NULL,
+    userid UUID NOT NULL,
+    ip_address inet NOT NULL DEFAULT '::1'::inet,
+    user_agent TEXT NOT NULL,
     payload JSONB NOT NULL DEFAULT '{}',
-    session_id uuid NOT NULL unique default gen_random_uuid(),
+    session_id UUID NOT NULL UNIQUE DEFAULT gen_random_uuid(),
     expires_in INT NOT NULL DEFAULT (1::int4 << 31),
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
@@ -65,12 +65,12 @@ CREATE TABLE IF NOT EXISTS app_s3storage_key (
     id serial PRIMARY KEY,
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
-    Bucket text NOT NULL,
-    ObjectURL text unique NOT NULL,
-    ProxiedObjectURL text unique NOT NULL,
-    Key text NOT NULL,
-    ETag text NOT NULL,
-    MIMEType text NOT NULL default 'text/plain'
+    Bucket TEXT NOT NULL,
+    ObjectURL TEXT UNIQUE NOT NULL,
+    ProxiedObjectURL TEXT UNIQUE NOT NULL,
+    Key TEXT NOT NULL,
+    ETag TEXT NOT NULL,
+    MIMEType TEXT NOT NULL DEFAULT 'text/plain'
 );
 
 -- INITIAL DATA
