@@ -395,11 +395,17 @@
 										});
 										d[d.length-1].addEventListener('blur', async (e)=>{
 											const el = e.target;
-											if (el.value.length > 0) {
-												el.value = el.value.replace(/\t/g, '').trim();
-												el.value = el.value.replaceAll("\u2022", "\u30FB").trim();
-												el.value = el.value.replaceAll("\u30FB ", "\u30FB").trim();
-											}
+											if (el.value.length == 0) { return; }
+
+											el.value = el.value
+												.replace(/\t/g, '')
+												.replaceAll('\u2022', '\u30FB')
+												.replaceAll('\u30FB ', '\u30FB')
+												.split(/\r\n|\r|\n/)           // 1. 改行コードで行ごとの配列に分割
+												.map(line => line.trim())      // 2. 各行の前後の空白を削除
+												.join('\n')                    // 3. 改行で再結合
+												.replace(/\n{3,}/g, '\n\n')    // 4. 3つ以上連続する改行を2つ（空行1行）に統一
+												.trim();                       // 5. 全体の先頭・末尾の空白や改行を削除
 										});
 									}
 									d[d.length-2].appendChild(d[d.length-1]); d.pop();
@@ -725,11 +731,16 @@
 										d[d.length-1].addEventListener('blur', async (e)=>{
 											const el = e.target;
 											if (el.value.length == 0) { return; }
-											el.value = el.value.replace(/\t/g, '').trim();
-											el.value = el.value.replaceAll("\u2022", "\u30FB").trim();
-											el.value = el.value.replaceAll("\u30FB ", "\u30FB").trim();
-											el.value = el.value.replace(/(\r\n|\r|\n){3,}/g, '\n\n').trim();
-											console.log(el.value);
+
+											el.value = el.value
+												.replace(/\t/g, '')
+												.replaceAll('\u2022', '\u30FB')
+												.replaceAll('\u30FB ', '\u30FB')
+												.split(/\r\n|\r|\n/)           // 1. 改行コードで行ごとの配列に分割
+												.map(line => line.trim())      // 2. 各行の前後の空白を削除
+												.join('\n')                    // 3. 改行で再結合
+												.replace(/\n{3,}/g, '\n\n')    // 4. 3つ以上連続する改行を2つ（空行1行）に統一
+												.trim();                       // 5. 全体の先頭・末尾の空白や改行を削除
 										});
 									}
 									d[d.length-2].appendChild(d[d.length-1]); d.pop();
