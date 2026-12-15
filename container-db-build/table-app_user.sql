@@ -18,27 +18,40 @@ CREATE TABLE IF NOT EXISTS IF NOT EXISTS app_user_role (
 
 DROP TABLE IF EXISTS app_user CASCADE;
 CREATE TABLE IF NOT EXISTS app_user (
-    id uuid primary key default gen_random_uuid(),
-    email text,
-    app_username text,
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    email TEXT,
+    app_username TEXT,
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     rawjson JSONB NOT NULL DEFAULT '{}',
     deleted BOOLEAN DEFAULT false,
-    role INT not null default 0,
+    role INT NOT NULL DEFAULT 0,
     CONSTRAINT chk_role_range
         CHECK (role >= 0 AND role <= 63)
 );
 
+DROP TABLE IF EXISTS app_user_connections_discord CASCADE;
+CREATE TABLE IF NOT EXISTS app_user_connections_discord (
+    id UUID PRIMARY KEY,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    rawjson JSONB NOT NULL DEFAULT '{}',
+    CONSTRAINT fk_userid
+        FOREIGN KEY (id)
+        REFERENCES app_user(id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE
+);
+
 DROP TABLE IF EXISTS app_authn_session CASCADE;
 CREATE TABLE IF NOT EXISTS app_authn_session (
-    id serial primary key,
-    userid uuid not null,
-    ip_address inet not null default '::1'::inet,
-    user_agent text not null,
+    id serial PRIMARY KEY,
+    userid UUID NOT NULL,
+    ip_address inet NOT NULL DEFAULT '::1'::inet,
+    user_agent TEXT NOT NULL,
     payload JSONB NOT NULL DEFAULT '{}',
-    session_id uuid not null unique default gen_random_uuid(),
-    expires_in INT not null DEFAULT (1::int4 << 31),
+    session_id UUID NOT NULL UNIQUE DEFAULT gen_random_uuid(),
+    expires_in INT NOT NULL DEFAULT (1::int4 << 31),
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT fk_userid
@@ -50,15 +63,15 @@ CREATE TABLE IF NOT EXISTS app_authn_session (
 
 DROP TABLE IF EXISTS app_s3storage_key CASCADE;
 CREATE TABLE IF NOT EXISTS app_s3storage_key (
-    id serial primary key,
+    id serial PRIMARY KEY,
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
-    Bucket text not null,
-    ObjectURL text unique not null,
-    ProxiedObjectURL text unique not null,
-    Key text not null,
-    ETag text not null,
-    MIMEType text not null default 'text/plain'
+    Bucket TEXT NOT NULL,
+    ObjectURL TEXT UNIQUE NOT NULL,
+    ProxiedObjectURL TEXT UNIQUE NOT NULL,
+    Key TEXT NOT NULL,
+    ETag TEXT NOT NULL,
+    MIMEType TEXT NOT NULL DEFAULT 'text/plain'
 );
 
 -- INITIAL DATA
@@ -79,6 +92,11 @@ INSERT INTO app_user_role VALUES
 -- TRIGGER
 CREATE OR REPLACE TRIGGER update_app_user_updated_at
     BEFORE UPDATE ON app_user
+    FOR EACH ROW
+    EXECUTE FUNCTION update_updated_at_column();
+
+CREATE OR REPLACE TRIGGER update_app_user_connections_discord_updated_at
+    BEFORE UPDATE ON app_user_connections_discord
     FOR EACH ROW
     EXECUTE FUNCTION update_updated_at_column();
 
@@ -108,10 +126,12 @@ CREATE OR REPLACE VIEW vw_app_authn_session_active AS
 DROP VIEW IF EXISTS vw_app_user_contact;
 CREATE OR REPLACE VIEW vw_app_user_contact AS
     SELECT
+        id app_userid,
+        created_at,
+        updated_at,
         app_username,
         email app_email,
-        rawjson->>'global_name' discord_global_name,
-        rawjson->>'username' discord_username,
+        rawjson->>'global_name' discord_username,
         rawjson->>'email' discord_email
     FROM app_user;
 

@@ -7,51 +7,327 @@
 	<link rel="stylesheet" type="text/css" href="../@lib/master.css" />
 	<meta http-equiv="refresh" content="300">
 	<style>
+		table td input[type="text"] {
+			min-width: 200px;
+		}
+		table td output {}
 	</style>
 	<script src="../@lib/define.js"></script>
 	<script>
-		window.addEventListener('DOMContentLoaded', async ()=>{
+		document.addEventListener('DOMContentLoaded', async ()=>{
 			Array.from(document.querySelectorAll('meta[http-equiv="refresh"]')).map((e)=>{
 				e.content = `${e.content.split(';')[0]};${location.href.split('?')[0]}`;
 			});
 		});
-		window.addEventListener('DOMContentLoaded', async ()=>{
-			// 履歴に現在の状態を追加する
-			history.pushState(null, null, window.location.href);
-
-			// 「戻る」ボタンが押されたときのイベントを検知する
-			window.addEventListener('popstate', () => {
-				// 強制的に指定のURLへリダイレクト（履歴を上書き）
-				location.replace('../auth/');
+		let user = {};
+		const fetchUserInfo = async () => {
+			let url = './info/';
+			let options = {};
+			let req = await fetch(url, {
+				method: 'GET',
+				headers: {
+					'Accept': 'application/json',
+					'Content-Type': 'application/json;utf-8',
+				},
 			});
-		});
+			let res = null;
+			console.log(req.status, req.statusText);
+
+			if (false) {
+			} else if (req.status === 401) {
+				location.replace('../auth/');
+				return;
+			} else {
+				res = await req.text();
+				if (res.length===0) {
+					console.warn(req.status, req.statusText, res);
+					return;
+				}
+				res = JSON.parse(res);
+				console.debug(res);
+			}
+
+			return res;
+		}
+		const updateUserInfo = async (postData) => {
+			let url = './info/';
+			let options = {};
+			let req = await fetch(url, {
+				method: 'POST',
+				headers: {
+					'Accept': 'application/json',
+					'Content-Type': 'application/json;utf-8',
+				},
+				body: JSON.stringify(postData),
+			});
+			let res = null;
+			console.log(req.status, req.statusText);
+
+			if (false) {
+			} else if (req.status === 401) {
+				location.replace('../auth/');
+				return;
+			} else if (req.status === 204) {
+				if (user.data.configured.name.length===0||user.data.configured.email.length===0) {
+					location.replace('../0/');
+					return;
+				}
+				location.replace(location.href.split('?')[0]);
+				return;
+			} else {
+				res = await req.text();
+				if (res.length===0) {
+					console.warn(req.status, req.statusText, res);
+					return;
+				}
+				res = JSON.parse(res);
+				console.debug(res);
+			}
+
+			return res;
+		}
+		const mergeUserInfo = async () => {
+			user = JSON.parse(JSON.stringify(await fetchUserInfo()));
+			user.user = user.user ?? {};
+			user.user.app_userid = user.user.app_userid ?? '';
+			user.user.created_at = user.user.created_at ?? -1;
+			user.user.updated_at = user.user.updated_at ?? -1;
+			user.data = user.data ?? {};
+			user.data.configured = user.data.configured ?? {};
+			user.data.configured.name  = user.data.configured.name  ?? '';
+			user.data.configured.email = user.data.configured.email ?? '';
+			user.data.alignment  = user.data.alignment  ?? {};
+			user.data.alignment.discord = user.data.alignment.discord ?? {};
+			user.data.alignment.discord.name  = user.data.alignment.discord.name  ?? {};
+			user.data.alignment.discord.email = user.data.alignment.discord.email ?? {};
+			Array.from(document.querySelectorAll('table td input[value*="登録"],table td input[value*="更新"]')).map((e)=>{
+				if (user.data.configured.name.length===0||user.data.configured.email.length===0) {
+					e.value = '登録';
+				} else {
+					e.value = '更新';
+				}
+			});
+			Array.from(document.querySelectorAll('table td select')).map((e)=>{
+				e.dispatchEvent(new Event('change'));
+			});
+			document.querySelector('table td input[type=text][data-name=name]').value  = user.data.configured.name;
+			document.querySelector('table td input[type=text][data-name=email]').value = user.data.configured.email;
+			document.querySelector('table td output[data-name=userid]').value = user.user.app_userid;
+			document.querySelector('table td output[data-name=created_at]').value = user.user.created_at;
+			document.querySelector('table td output[data-name=updated_at]').value = user.user.updated_at;
+
+			{
+				session_histories_title = [
+					'ログイン日時/最終アクティビティ','接続元IPアドレス','端末情報',
+				];
+				let d = [];
+				d.push(document.createElement('tr'));{
+					for (let i=0;i<session_histories_title.length; i++) {
+						const e = session_histories_title[i];
+						d.push(document.createElement('th'));{
+							if (e.includes('/')) {
+								d.push(document.createTextNode(e.split('/')[0]));
+								d[d.length-2].appendChild(d[d.length-1]);d.pop();
+
+								d.push(document.createElement('br'));
+								d[d.length-2].appendChild(d[d.length-1]);d.pop();
+
+								d.push(document.createTextNode(e.split('/')[1]));
+								d[d.length-2].appendChild(d[d.length-1]);d.pop();
+							} else {
+								d[d.length-1].textContent = e;
+							}
+						}
+						d[d.length-2].appendChild(d[d.length-1]);d.pop();
+					}
+				}
+				document.getElementById('session_histories').appendChild(d[d.length-1]);d.pop();
+
+				d = [];
+				for (let i=0;i<user.data.session.history.length; i++) {
+					const e = user.data.session.history[i];
+					d.push(document.createElement('tr'));{
+						d.push(document.createElement('td'));{
+							d[d.length-1].style.width = '150px';
+							d.push(document.createElement('small'));{
+								d[d.length-1].textContent = new Date(e.created_at).toLocaleString();
+							}
+							d[d.length-2].appendChild(d[d.length-1]);d.pop();
+							d.push(document.createElement('br'));
+							d[d.length-2].appendChild(d[d.length-1]);d.pop();
+							d.push(document.createElement('small'));{
+								d[d.length-1].textContent = new Date(e.updated_at).toLocaleString();
+							}
+							d[d.length-2].appendChild(d[d.length-1]);d.pop();
+						}
+						d[d.length-2].appendChild(d[d.length-1]);d.pop();
+
+						d.push(document.createElement('td'));{
+							d.push(document.createElement('a'));{
+								if (e.ip_address.includes(':')) {
+									d[d.length-1].textContent = '';
+									d[d.length-1].textContent += `${e.ip_address.split(':')[0]}:${e.ip_address.split(':')[1]}`;
+									d[d.length-1].textContent += ':...';
+									d[d.length-1].textContent += `${e.ip_address.split(':')[e.ip_address.split(':').length-2]}:${e.ip_address.split(':').length-1}`;
+								} else {
+									d[d.length-1].textContent = e.ip_address;
+								}
+								d[d.length-1].href = `https://ipinfo.io/${e.ip_address}`;
+								d[d.length-1].setAttribute('onclick', `window.open(this.href, 'ipinfo.io', 'noopener,noreferrer,width=500,height=300'); return false;return false;`);
+							}
+							d[d.length-2].appendChild(d[d.length-1]);d.pop();
+						}
+						d[d.length-2].appendChild(d[d.length-1]);d.pop();
+
+						d.push(document.createElement('td'));{
+							d.push(document.createElement('small'));{
+								d[d.length-1].textContent = e.user_agent;
+							}
+							d[d.length-2].appendChild(d[d.length-1]);d.pop();
+						}
+						d[d.length-2].appendChild(d[d.length-1]);d.pop();
+					}
+					document.getElementById('session_histories').appendChild(d[d.length-1]);d.pop();
+				}
+			}
+		}
+		const commitUserInfo = async () => {
+			const d = {};
+			d.name = 'table td input[type=text][data-name=name]';
+			d.email = 'table td input[type=text][data-name=email]';
+			if (document.querySelectorAll(d.name).length  !== 1 ) { return; }
+			if (document.querySelectorAll(d.email).length !== 1 ) { return; }
+
+			d.name = document.querySelector(d.name);
+			d.email = document.querySelector(d.email);
+			d.name.style.backgroundColor = 'unset';
+			d.email.style.backgroundColor = 'unset';
+			if (d.name.value.trim().length === 0 || d.email.value.trim().length === 0) {
+				if (d.name.value.trim().length  === 0) { d.name.style.backgroundColor  = 'red'; }
+				if (d.email.value.trim().length === 0) { d.email.style.backgroundColor = 'red'; }
+				return;
+			}
+			updateUserInfo({
+				name: d.name.value,
+				email: d.email.value,
+			});
+		}
+		document.addEventListener('DOMContentLoaded', mergeUserInfo);
+	</script>
+	<script>
+		const deleteAllCookies = () => {
+			const cookies = document.cookie.split(';');
+
+			for (const cookie of cookies) {
+				const eqPos = cookie.indexOf('=');
+				const name = (eqPos > -1 ? cookie.slice(0, eqPos) : cookie).trim();
+				if (!name) continue;
+
+				/* 現在のパスおよびルートパス向けに削除 */
+				document.cookie = `${name}=; max-age=0; path=/`;
+				document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/`;
+			}
+		}
+
+		const deleteUser = async () => {
+			if (window.confirm('アカウント削除しますか？')) {
+				let url = './info/index.php';
+				let options = {};
+				let req = await fetch(url, {
+					method: 'DELETE',
+					headers: {
+						'Accept': 'application/json',
+						'Content-Type': 'application/json;utf-8',
+					},
+				});
+				let res = null;
+				console.log(req.status, req.statusText, req);
+
+				if (false) {
+				} else if (req.status === 401) {
+					location.replace('../auth/');
+					return;
+				} else if (req.status === 204) {
+					location.replace(location.href.split('?')[0]);
+					deleteAllCookies();
+					return;
+				} else {
+					res = await req.text();
+					if (res.length===0) {
+						console.warn(req.status, req.statusText, res);
+						return;
+					}
+					res = JSON.parse(res);
+					console.debug(res);
+				}
+			}
+
+			return res;
+		}
 	</script>
 </head>
 <body>
 	<h1><a href="https://n138-kz.github.io">n138.jp</a></h1>
 	<div id="info"></div>
 	<div class="container">
-        <div>
-            <h2>Profiles</h2>
-            <table>
-                <tbody>
-                    <tr>
-                        <th>Name</th>
-                        <td><input type="text" autocomplete="name"></td>
-                    </tr>
-                    <tr>
-                        <th>Email</th>
-                        <td><input type="text" autocomplete="email"></td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-    </div>
+		<div>
+			<h2>Profiles</h2>
+			<table>
+				<tbody>
+					<tr>
+						<th>Name</th>
+						<td><input type="text" autocomplete="name" data-name="name" value onchange="this.style.backgroundColor = 'unset';"></td>
+						<td>
+							<input type="button" value="連携サービスから転記" onclick="this.parentNode.parentNode.querySelector('input[type=text]').dispatchEvent(new Event('change'));this.parentNode.parentNode.querySelector('input[type=text]').value=this.parentNode.querySelector('output').dataset.value">
+							<select onchange="try { this.parentNode.querySelector('output').dataset.value=user.data.alignment[this.value].name ?? '';this.parentNode.querySelector('output').textContent=user.data.alignment[this.value].name ?? ''; } catch (error) { this.parentNode.querySelector('output').dataset.value=null;this.parentNode.querySelector('output').textContent = '';}">
+								<option value="discord" selected>Discord</option>
+							</select>
+							<output></output>
+						</td>
+					</tr>
+					<tr>
+						<th>Email</th>
+						<td><input type="text" autocomplete="email" data-name="email" value onchange="this.style.backgroundColor = 'unset';"></td>
+						<td>
+							<input type="button" value="連携サービスから転記" onclick="this.parentNode.parentNode.querySelector('input[type=text]').dispatchEvent(new Event('change'));this.parentNode.parentNode.querySelector('input[type=text]').value=this.parentNode.querySelector('output').dataset.value">
+							<select onchange="try { this.parentNode.querySelector('output').dataset.value=user.data.alignment[this.value].email ?? null;this.parentNode.querySelector('output').textContent=user.data.alignment[this.value].email.replace(/.*@/, '*****@') ?? ''; } catch (error) { this.parentNode.querySelector('output').dataset.value = null;this.parentNode.querySelector('output').textContent = '';}">
+								<option value="discord" selected>Discord</option>
+							</select>
+							<output></output>
+						</td>
+					</tr>
+					<tr>
+						<th>ID</th>
+						<td colspan="2"><output data-name="userid"></td>
+					</tr>
+					<tr>
+						<th>作成日時</th>
+						<td colspan="2"><output data-name="created_at"></td>
+					</tr>
+					<tr>
+						<th>更新日時</th>
+						<td colspan="2"><output data-name="updated_at"></td>
+					</tr>
+					<tr>
+						<th></th>
+						<td><input type="button" value="登録 / 更新" onclick="commitUserInfo()"></td>
+					</tr>
+				</tbody>
+				<tbody>
+					<tr>
+						<th></th>
+						<td><input type="button" value="アカウント削除" onclick="deleteUser()"></td>
+					</tr>
+				</tbody>
+				<tbody id="session_histories"></tbody>
+			</table>
+		</div>
+	</div>
 	<div class="container">
-        <div>
+		<div>
 			<p><a href="../auth/" target="_self">サインイン / サインアップ</a></p>
 			<p><a href="../0/" target="_self">問題集TOP</a></p>
-        </div>
-    </div>
+		</div>
+	</div>
 </body>
 </html>

@@ -98,8 +98,9 @@ services:
     image: alpine
     command: >
       sh -c "
-      apk --no-cache add curl postgresql-client gpg xz coreutils gpg-agent &&
-      cd /tmp &&
+      apk --no-cache add curl postgresql-client gpg xz coreutils gpg-agent minio-client &&
+      mcli alias set silo http://silo:9000 \"$${S3_USERID}\" \"$${S3_PASSWORD}\" &&
+      mcli mb --ignore-existing silo/\"$${S3_BUCKET}\" &&
       cd /mnt/dump &&
       while :; do
         t=$$(date +%s.%N);
@@ -108,6 +109,8 @@ services:
         xz $${t}.sql &&
         gpg --symmetric --cipher-algo AES256 --compress-algo none --no-symkey-cache --batch --pinentry-mode loopback --passphrase \"$${ENCRYPTION_KEY}\" $${t}.sql.xz &&
         mv -f $${t}.sql.xz sql.xz &&
+        mcli cp sql.xz silo/\"$${S3_BUCKET}\"/sql.xz &&
+        shred -uvz $${t}.sql.xz.gpg &&
         sleep $${LOOP_INTERVAL};
       done
       "
@@ -118,10 +121,14 @@ services:
       PGDATA_USERID: ${INTERNAL_PGDATA_USERID:-postgres}
       PGDATA_DBNAME: ${INTERNAL_PGDATA_DBNAME:-postgres}
       LOOP_INTERVAL: ${INTERNAL_PGDUMP_INTERVAL:-300}
+      S3_USERID: ${INTERNAL_S3_USERID:-admin}
+      S3_PASSWORD: ${INTERNAL_S3_PASSWORD:-password}
+      S3_BUCKET: ${INTERNAL_S3_BUCKET:-backups}
     volumes:
       - ./dump:/mnt/dump
     depends_on:
       - db
+      - objectstorage
   objectstorage:
     container_name: objectstorage
     image: pgsty/silo:latest

@@ -214,6 +214,8 @@ class auth extends local {
 				} else {
 					throw new \Exception('[AUTHORIZATION REJECT] The security of your account could not be verified. Please try again after completing Discord email address verification and setting up two-factor authentication (2FA).');
 				}
+				$curl_res['avatar_url'] = "https://cdn.discordapp.com/avatars/{$discord_user['id']}/{$discord_user['avatar']}.png";
+				ksort($curl_res);
 				$api_result[$url][] = $curl_res;
 
 				/* * OAuth --> authz * */
@@ -234,6 +236,25 @@ class auth extends local {
 					}
 					if (isset($curl_res['error']) || isset($curl_res['error_description'])) {
 						throw new \Exception(trim("{$curl_res['error']}: {$curl_res['error_description']}"));
+					}
+					foreach ($curl_res as $curl_res_k => $curl_res_v) {
+						if (is_null($curl_res_v['icon'])) {
+							$curl_res[$curl_res_k]['icon_url'] = null;
+							continue;
+						}
+						$ext = str_starts_with($curl_res_v['icon'], 'a_') ? 'gif' : 'png';
+						$curl_res[$curl_res_k]['icon_url'] = "https://cdn.discordapp.com/icons/{$curl_res_v['id']}/{$curl_res_v['icon']}.{$ext}";
+					}
+					foreach ($curl_res as $curl_res_k => $curl_res_v) {
+						if (is_null($curl_res_v['banner'])) {
+							$curl_res[$curl_res_k]['banner_url'] = null;
+							continue;
+						}
+						$ext = str_starts_with($curl_res_v['banner'], 'a_') ? 'gif' : 'png';
+						$curl_res[$curl_res_k]['banner_url'] = "https://cdn.discordapp.com/banners/{$curl_res_v['id']}/{$curl_res_v['banner']}.{$ext}";
+					}
+					foreach ($curl_res as $curl_res_k => $curl_res_v) {
+						ksort($curl_res[$curl_res_k]);
 					}
 					$api_result[$url][] = $curl_res;
 				}
