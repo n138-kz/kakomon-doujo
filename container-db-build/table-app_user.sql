@@ -30,6 +30,7 @@ CREATE TABLE IF NOT EXISTS app_user (
         CHECK (role >= 0 AND role <= 63)
 );
 
+DROP TABLE IF EXISTS app_user_connections_discord CASCADE;
 CREATE TABLE IF NOT EXISTS app_user_connections_discord (
     id UUID PRIMARY KEY,
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
@@ -91,6 +92,11 @@ INSERT INTO app_user_role VALUES
 -- TRIGGER
 CREATE OR REPLACE TRIGGER update_app_user_updated_at
     BEFORE UPDATE ON app_user
+    FOR EACH ROW
+    EXECUTE FUNCTION update_updated_at_column();
+
+CREATE OR REPLACE TRIGGER update_app_user_connections_discord_updated_at
+    BEFORE UPDATE ON app_user_connections_discord
     FOR EACH ROW
     EXECUTE FUNCTION update_updated_at_column();
 
