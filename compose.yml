@@ -110,7 +110,7 @@ services:
         gpg --symmetric --cipher-algo AES256 --compress-algo none --no-symkey-cache --batch --pinentry-mode loopback --passphrase \"$${ENCRYPTION_KEY}\" $${t}.sql.xz &&
         mv -f $${t}.sql.xz sql.xz &&
         mcli cp sql.xz silo/\"$${S3_BUCKET}\"/sql.xz &&
-        shred -uvz $${t}.sql.xz.gpg &&
+        shred -uvz sql.xz ;
         sleep $${LOOP_INTERVAL};
       done
       "
