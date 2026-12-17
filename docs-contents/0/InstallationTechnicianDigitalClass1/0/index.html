@@ -1208,7 +1208,7 @@
 										if (resText.length > 0) {
 											resData = JSON.parse(resText);
 										} else {
-											resData = {error: {title: `${req.status} ${req.statusText}`, message: `${req.status} ${req.statusText}`}};
+											resData = {status: req.status, error: {title: `${req.statusText}`, message: `${req.status} ${req.statusText}`}};
 										}
 										console.error(resData);
 
