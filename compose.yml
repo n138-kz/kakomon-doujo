@@ -108,9 +108,10 @@ services:
         pg_dump -U $${PGDATA_USERID} -h db -f $${t}.sql $${PGDATA_DBNAME} &&
         xz $${t}.sql &&
         gpg --symmetric --cipher-algo AES256 --compress-algo none --no-symkey-cache --batch --pinentry-mode loopback --passphrase \"$${ENCRYPTION_KEY}\" $${t}.sql.xz &&
-        mv -f $${t}.sql.xz sql.xz &&
-        mcli cp sql.xz silo/\"$${S3_BUCKET}\"/sql.xz &&
-        shred -uvz sql.xz ;
+        shred -uzv $${t}.sql.xz &&
+        cp $${t}.sql.xz.gpg sql.xz.gpg &&
+        mcli cp sql.xz.gpg silo/\"$${S3_BUCKET}\"/sql.xz.gpg &&
+        shred -uvz sql.xz.gpg ;
         sleep $${LOOP_INTERVAL};
       done
       "
