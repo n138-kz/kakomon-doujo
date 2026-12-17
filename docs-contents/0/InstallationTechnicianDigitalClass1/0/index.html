@@ -1124,7 +1124,7 @@
 							d[d.length-1].value = 'アップロード';
 							d[d.length-1].disabled = true;
 							d[d.length-1].addEventListener('click', async (e)=>{
-								console.log(d_fileupload); // Return to
+								console.log('ReturnTo', d_fileupload); // Return to
 								const btn = e.target;
 								const modal = btn.parentNode.parentNode;
 								const file = modal.querySelector('input[type="file"]').files[0];
@@ -1138,7 +1138,7 @@
 
 								const formData = new FormData();
 								formData.append('image', file);
-								console.log([...formData.entries()]);
+								console.log('formData', [...formData.entries()]);
 
 								let processTimer = null;
 								const clearProcessTimer = () => {
