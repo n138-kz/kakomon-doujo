@@ -1240,9 +1240,13 @@
 										d_fileupload.parentNode.querySelector('input[data-colname$="_image"]').dispatchEvent(new Event('change'));
 										modal.style.display = 'none';
 									} else if ((resData['data']['content-type'] ?? '').startsWith('application/zip')) {
+										let fname = file.name;
+										fname = fname.split('.');
+										fname.pop();
+										fname = fname.join('.');
 										const link = document.createElement('a');
 										link.href = resData['data']['url'];
-										link.download = `${resData['data']['url'].split('/').pop().split('.').shift()}.zip`;
+										link.download = `${fname}.zip`;
 										document.body.appendChild(link);
 										link.click();
 										document.body.removeChild(link);
