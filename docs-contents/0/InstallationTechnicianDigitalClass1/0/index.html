@@ -1077,6 +1077,12 @@
 							});
 						}
 						d[d.length-2].appendChild(d[d.length-1]); d.pop();
+						window.addEventListener('keydown', (ev)=>{
+							if (ev.key.toLowerCase() == 'Escape'.toLowerCase()) {
+								ev.preventDefault();
+								document.getElementById('imageUpload').querySelector('span').dispatchEvent(new Event('click'));
+							}
+						});
 					}
 					d[d.length-2].appendChild(d[d.length-1]); d.pop();
 
