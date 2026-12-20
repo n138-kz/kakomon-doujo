@@ -484,6 +484,16 @@ class auth extends local {
 					'message' => 'Error has occured.',
 				], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
 				exit;
+			} catch (\Throwable $e) {
+				error_log('Error has occured on '.$e->getFile().'#'.$e->getLine().': '.$e->getMessage());
+				error_log('[Stack trace]'.PHP_EOL.$e->getTraceAsString());
+
+				http_response_code(500);
+				echo json_encode([
+					'status' => http_response_code(),
+					'message' => 'Error has occured.',
+				], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+				exit;
 			}
 
 			$discord_push_item['embeds'][0]['description'] .= "Internal userid: `{$_SESSION['uid']}`".PHP_EOL;
