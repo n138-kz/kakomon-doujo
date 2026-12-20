@@ -446,6 +446,10 @@ class auth extends local {
 					}
 				}
 
+				if (!(isset($session_user) && isset($session_user['id']))) {
+					if ($this->conn_database->inTransaction()) { $this->conn_database->rollback(); }
+					throw new \Exception('Unable get id');
+				}
 				if (!$this->conn_database->inTransaction()) { $this->conn_database->beginTransaction(); }
 				$sql = 'INSERT INTO app_authn_session (userid, ip_address, user_agent, expires_in, payload) VALUES (?,?,?,?,?)';
 				$stm = $this->conn_database->prepare($sql);
