@@ -136,3 +136,21 @@ CREATE OR REPLACE VIEW vw_app_user_contact AS
     FROM app_user;
 
 COMMIT;
+
+BEGIN;
+    DROP VIEW IF EXISTS vw_app_user_connections_discord;
+    CREATE OR REPLACE VIEW vw_app_user_connections_discord AS
+        SELECT
+            u.id
+            , u.email
+            , u.app_username
+            , u.created_at
+            , u.updated_at
+            , c.rawjson
+            , u.deleted
+            , u.role
+        FROM app_user u
+        JOIN app_user_connections_discord c
+            ON u.id=c.id
+    ;
+COMMIT;

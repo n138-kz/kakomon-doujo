@@ -401,7 +401,7 @@ class auth extends local {
 			try {
 				$session_user = [];
 				for ($i=0;$i<2;$i++) {
-					$sql = "SELECT id,rawjson FROM app_user WHERE rawjson->>'id' = ?";
+					$sql = "SELECT id,rawjson FROM vw_app_user_connections_discord WHERE rawjson->>'id' = ?";
 					if (!$this->conn_database->inTransaction()) { $this->conn_database->beginTransaction(); }
 					$stm = $this->conn_database->prepare($sql);
 					$res = $stm->execute([$discord_user['id']]);
@@ -421,11 +421,28 @@ class auth extends local {
 						]);
 						if ($this->conn_database->inTransaction()) { $this->conn_database->commit(); }
 					} else {
-						$sql = 'INSERT INTO app_user (rawjson) VALUES (?)';
-						if (!$this->conn_database->inTransaction()) { $this->conn_database->beginTransaction(); }
-						$stm = $this->conn_database->prepare($sql);
-						$res = $stm->execute([json_encode($discord_user)]);
-						if ($this->conn_database->inTransaction()) { $this->conn_database->commit(); }
+						if (!$this->conn_database->inTransaction()) {
+							$this->conn_database->beginTransaction();
+
+							$sql = "INSERT INTO app_user (role) VALUES (0) RETURNING id;";
+							$stm = $this->conn_database->prepare($sql);
+							$res = $stm->execute();
+							$res = $stm->fetch(\PDO::FETCH_ASSOC);
+							$newuser_id = $res['id'];
+							if (is_null($newuser_id)) {
+								if ($this->conn_database->inTransaction()) { $this->conn_database->rollback(); }
+								throw new \Exception('Unable get id');
+							}
+
+							$sql = 'INSERT INTO app_user_connections_discord (id, rawjson) VALUES (?, ?)';
+							$stm = $this->conn_database->prepare($sql);
+							$res = $stm->execute([
+								$newuser_id,
+								json_encode($discord_user),
+							]);
+
+							if ($this->conn_database->inTransaction()) { $this->conn_database->commit(); }
+						}
 					}
 				}
 
