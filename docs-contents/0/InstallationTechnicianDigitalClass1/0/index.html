@@ -150,6 +150,17 @@
 				if (document.querySelectorAll('body>div.container').length > 1) { return; }
 				document.querySelector('body>div.container').textContent='';
 				console.log('buildPage_20261106a', index);
+
+				document.querySelector('body>div.container')?.addEventListener('click', (e) => {
+					/* whitelist tagname */
+					if (e.target.matches('div, th, td')) {
+						toggleFullscreen(document.documentElement);
+					} else if (e.target !== e.currentTarget) {
+						console.warn(e.target !== e.currentTarget, e.target, e.target.tagName.toLowerCase(), e.currentTarget);
+						return;
+					}
+				});
+
 				const d = [];
 
 				const d_category = [];
