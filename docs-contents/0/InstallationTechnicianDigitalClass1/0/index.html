@@ -836,6 +836,12 @@
 									}
 									d[d.length-2].appendChild(d[d.length-1]); d.pop();
 
+									d.push(document.createElement('a')); {
+										d[d.length-1].textContent = 'Gemini Notebook';
+										d[d.length-1].href = 'https://notebook.google.com/';
+									}
+									d[d.length-2].appendChild(d[d.length-1]); d.pop();
+
 									d.push(document.createElement('div')); {
 										for (let i=0;i<mondais[index]['mondai']['kaisetsu']['image'].length;i++) {
 											d.push(document.createElement('p')); {
