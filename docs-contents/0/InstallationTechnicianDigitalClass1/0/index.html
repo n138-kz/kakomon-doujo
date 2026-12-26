@@ -1410,7 +1410,7 @@
 											d[d.length-1].style.borderWidth = '1px';
 											d.push(document.createElement('small')); {
 												d.push(document.createElement('a')); {
-													d[d.length-1].href = `./?byid=${mondais_recent[i]['id']}`;
+													d[d.length-1].href = `./?index=${mondais_fetched.findIndex(e => e.id === mondais_recent[i]['id'])}`;
 													d[d.length-1].target = '_self';
 													d.push(document.createTextNode(mondais_recent[i]['id'])); {}
 													d[d.length-2].appendChild(d[d.length-1]); d.pop();
