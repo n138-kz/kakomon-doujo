@@ -30,3 +30,10 @@ function stringToBinary(str) {
 		.map(byte => byte.toString(2).padStart(8, '0'))
 		.join('');
 }
+async function toggleFullscreen(target = document.documentElement) {
+	if (!document.fullscreenElement) {
+		await target.requestFullscreen();
+	} else {
+		await document.exitFullscreen();
+	}
+}
