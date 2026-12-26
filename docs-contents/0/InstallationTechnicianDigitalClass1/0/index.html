@@ -84,6 +84,7 @@
 				}
 			}, 30000);
 		});
+		let mondais_fetched = [];
 		window.addEventListener('DOMContentLoaded', async ()=>{
 			let category = [];
 			let summary = [];
@@ -142,6 +143,7 @@
 					return;
 				}
 				console.log(bin);
+				mondais_fetched = JSON.parse(JSON.stringify(bin));
 			}
 
 			const buildPage_20261106a = async (index=0) => {
@@ -1386,7 +1388,7 @@
 										d[d.length-1].style.borderColor = '#333';
 										d[d.length-1].style.borderStyle = 'solid'
 										d[d.length-1].style.borderWidth = '1px';
-										d[d.length-1].textContent = 'open-id';
+										d[d.length-1].textContent = '過去出題年月';
 									}
 									d[d.length-2].appendChild(d[d.length-1]); d.pop();
 									d.push(document.createElement('th')); {
@@ -1438,12 +1440,7 @@
 											d[d.length-1].style.borderStyle = 'solid'
 											d[d.length-1].style.borderWidth = '1px';
 											d.push(document.createElement('small')); {
-												d.push(document.createElement('a')); {
-													d[d.length-1].href = `./?byid=${mondais_recent[i]['openid']}`;
-													d[d.length-1].target = '_self';
-													d.push(document.createTextNode(mondais_recent[i]['openid'])); {}
-													d[d.length-2].appendChild(d[d.length-1]); d.pop();
-												}
+												d.push(document.createTextNode(mondais_fetched.find(e => e.id === mondais_recent[i]['id']).mondai.kakosyutsudai)); {}
 												d[d.length-2].appendChild(d[d.length-1]); d.pop();
 											}
 											d[d.length-2].appendChild(d[d.length-1]); d.pop();
