@@ -156,7 +156,7 @@
 					if (e.target.matches('div, th, td')) {
 						toggleFullscreen(document.documentElement);
 					} else if (e.target !== e.currentTarget) {
-						console.warn(e.target !== e.currentTarget, e.target, e.target.tagName.toLowerCase(), e.currentTarget);
+						console.debug(e.target !== e.currentTarget, e.target, e.target.tagName.toLowerCase(), e.currentTarget);
 						return;
 					}
 				});
