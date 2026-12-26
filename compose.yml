@@ -100,7 +100,9 @@ services:
       sh -c "
       apk --no-cache add curl postgresql-client gpg xz coreutils gpg-agent minio-client &&
       mcli alias set silo http://silo:9000 \"$${S3_USERID}\" \"$${S3_PASSWORD}\" &&
-      mcli mb --ignore-existing silo/\"$${S3_BUCKET}\" &&
+      mcli mb --ignore-existing --with-versioning silo/\"$${S3_BUCKET}\" &&
+      mcli ilm rule add --expire-days 14 --noncurrent-expire-days 14 silo/\"$${S3_BUCKET}\" &&
+      mcli ilm rule add --expire-delete-marker silo/\"$${S3_BUCKET}\" &&
       cd /mnt/dump &&
       while :; do
         t=$$(date +%s.%N);
