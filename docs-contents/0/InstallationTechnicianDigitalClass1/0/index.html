@@ -817,6 +817,7 @@
 									d.push(document.createElement('a')); {
 										d[d.length-1].textContent = 'Gemini Notebook';
 										d[d.length-1].href = 'https://notebook.google.com/';
+										d[d.length-1].setAttribute('onclick', `window.open(this.href, 'notebook', 'noopener,noreferrer,width=540,height=300');return false;`);
 									}
 									d[d.length-2].appendChild(d[d.length-1]); d.pop();
 
