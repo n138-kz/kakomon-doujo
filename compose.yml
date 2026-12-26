@@ -125,6 +125,7 @@ services:
       S3_USERID: ${INTERNAL_S3_USERID:-admin}
       S3_PASSWORD: ${INTERNAL_S3_PASSWORD:-password}
       S3_BUCKET: ${INTERNAL_S3_BUCKET:-backups}
+      COMMON_NAME: ${COMMON_NAME:-myapp}
     volumes:
       - ./dump:/mnt/dump
     depends_on:
