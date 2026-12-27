@@ -37,3 +37,19 @@ async function toggleFullscreen(target = document.documentElement) {
 		await document.exitFullscreen();
 	}
 }
+document.addEventListener('DOMContentLoaded', async ()=>{
+	Array.from(document.querySelectorAll('meta[http-equiv="refresh"]')).map((e)=>{
+		e.content = `${e.content.split(';')[0]};${location.href.split('?')[0]}`;
+		console.debug(e, e.content);
+	});
+});
+document.addEventListener('DOMContentLoaded', async ()=>{
+	// 履歴に現在の状態を追加する
+	history.pushState(null, null, window.location.href);
+
+	// 「戻る」ボタンが押されたときのイベントを検知する
+	window.addEventListener('popstate', () => {
+		// 強制的に指定のURLへリダイレクト（履歴を上書き）
+		location.replace('./');
+	});
+});

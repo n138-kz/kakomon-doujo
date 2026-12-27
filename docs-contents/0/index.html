@@ -21,11 +21,6 @@
 	<script src="../@lib/define.js"></script>
 	<script>
 		window.addEventListener('DOMContentLoaded', async ()=>{
-			Array.from(document.querySelectorAll('meta[http-equiv="refresh"]')).map((e)=>{
-				e.content = `${e.content.split(';')[0]};${location.href.split('?')[0]}`;
-			});
-		});
-		window.addEventListener('DOMContentLoaded', async ()=>{
 			Array.from(document.querySelectorAll('img[src^="https://api.qrserver.com/v1/create-qr-code/"]')).map((e)=>{
 				e.src = e.src.split('?')[0];
 				e.src += `?data=${location.href.split('?')[0]}`;
@@ -173,16 +168,6 @@
 				}
 				document.querySelector('div.container').appendChild(d[d.length-1]); d.pop();
 			}
-		});
-		window.addEventListener('DOMContentLoaded', async ()=>{
-			// 履歴に現在の状態を追加する
-			history.pushState(null, null, window.location.href);
-
-			// 「戻る」ボタンが押されたときのイベントを検知する
-			window.addEventListener('popstate', () => {
-				// 強制的に指定のURLへリダイレクト（履歴を上書き）
-				location.replace('./');
-			});
 		});
 	</script>
 </head>
