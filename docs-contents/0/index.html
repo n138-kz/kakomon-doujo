@@ -47,7 +47,7 @@
 				let bin = JSON.parse(res);
 				console.debug('getData', bin);
 				catalog = bin['data'];
-				userPermmision = bin['user'];
+				userPermission = bin['user'];
 			}
 		}
 		const buildPage = () => {
@@ -134,7 +134,7 @@
 										}
 										d[d.length-2].appendChild(d[d.length-1]); d.pop();
 
-										console.debug(`userPermmision[${catalog[i].id}]`, userPermmision[catalog[i].id].user, 'hasPermission',(userPermmision[catalog[i].id].user & 4) !== 0);
+										console.debug(`userPermission[${catalog[i].id}]`, userPermission[catalog[i].id].user, 'hasPermission',(userPermission[catalog[i].id].user & 4) !== 0);
 										d.push(document.createElement('input')); {
 											d[d.length-1].type = 'button';
 											d[d.length-1].value = '問題管理';
@@ -161,7 +161,7 @@
 		}
 		document.addEventListener('DOMContentLoaded', async ()=>{
 			let catalog = [];
-			let userPermmision = [];
+			let userPermission = [];
 			await getData();
 			await buildPage();
 			setInterval(async ()=>{
