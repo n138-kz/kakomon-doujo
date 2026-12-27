@@ -20,48 +20,37 @@
 	</style>
 	<script src="../@lib/define.js"></script>
 	<script>
-		window.addEventListener('DOMContentLoaded', async ()=>{
-			Array.from(document.querySelectorAll('img[src^="https://api.qrserver.com/v1/create-qr-code/"]')).map((e)=>{
-				e.src = e.src.split('?')[0];
-				e.src += `?data=${location.href.split('?')[0]}`;
-				e.alt = `QR code: ${location.href.split('?')[0]}`;
-				e.title = `QR code: ${location.href.split('?')[0]}`;
+		const getData = async () => {
+			let url = './index/';
+			let options = {};
+			let req = await fetch(url, {
+				method: 'GET',
+				headers: {
+					'Accept': 'application/json',
+					'Content-Type': 'application/json',
+				},
 			});
-		});
-		window.addEventListener('DOMContentLoaded', async ()=>{
-			let catalog = [];
-			let userPermmision = [];
-			{
-				let url = './index/';
-				let options = {};
-				let req = await fetch(url, {
-					method: 'GET',
-					headers: {
-						'Accept': 'application/json',
-						'Content-Type': 'application/json',
-					},
-				});
-				console.log(req.status, req.statusText);
-				if (false) {
-				} else if (req.status === 401) {
-					location.replace('../auth/');
+			console.log(req.status, req.statusText);
+			if (false) {
+			} else if (req.status === 401) {
+				location.replace('../auth/');
+				return;
+			} else if (req.status === 403) {
+				location.replace('../profiles/');
+				return;
+			} else {
+				let res = await req.text();
+				if (res.length===0) {
+					console.warn(req.status, req.statusText, res);
 					return;
-				} else if (req.status === 403) {
-					location.replace('../profiles/');
-					return;
-				} else {
-					let res = await req.text();
-					if (res.length===0) {
-						console.warn(req.status, req.statusText, res);
-						return;
-					}
-					let bin = JSON.parse(res);
-					console.debug(bin);
-					catalog = bin['data'];
-					userPermmision = bin['user'];
 				}
+				let bin = JSON.parse(res);
+				console.debug(bin);
+				catalog = bin['data'];
+				userPermmision = bin['user'];
 			}
-
+		}
+		const buildPage = () => {
 			document.querySelector('div.container').textContent = '';
 			const d=[];
 			for (let i=0;i<catalog.length;i++) {
@@ -168,6 +157,16 @@
 				}
 				document.querySelector('div.container').appendChild(d[d.length-1]); d.pop();
 			}
+		}
+		document.addEventListener('DOMContentLoaded', async ()=>{
+			let catalog = [];
+			let userPermmision = [];
+			await getData();
+			await buildPage();
+			setInterval(async ()=>{
+				await getData();
+				await buildPage();
+			}, 10*10**3);
 		});
 	</script>
 </head>
