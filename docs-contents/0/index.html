@@ -30,7 +30,7 @@
 					'Content-Type': 'application/json',
 				},
 			});
-			console.log(req.status, req.statusText);
+			console.debug(req.status, req.statusText);
 			if (false) {
 			} else if (req.status === 401) {
 				location.replace('../auth/');
