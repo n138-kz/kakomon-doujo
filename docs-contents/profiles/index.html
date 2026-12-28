@@ -15,35 +15,6 @@
 	<script src="../@lib/define.js"></script>
 	<script>
 		let user = {};
-		const fetchUserInfo = async () => {
-			let url = './info/';
-			let options = {};
-			let req = await fetch(url, {
-				method: 'GET',
-				headers: {
-					'Accept': 'application/json',
-					'Content-Type': 'application/json;utf-8',
-				},
-			});
-			let res = null;
-			console.log(req.status, req.statusText);
-
-			if (false) {
-			} else if (req.status === 401) {
-				location.replace('../auth/');
-				return;
-			} else {
-				res = await req.text();
-				if (res.length===0) {
-					console.warn(req.status, req.statusText, res);
-					return;
-				}
-				res = JSON.parse(res);
-				console.debug(res);
-			}
-
-			return res;
-		}
 		const updateUserInfo = async (postData) => {
 			let url = './info/';
 			let options = {};
@@ -68,6 +39,56 @@
 					return;
 				}
 				location.replace(location.href.split('?')[0]);
+				return;
+			} else {
+				res = await req.text();
+				if (res.length===0) {
+					console.warn(req.status, req.statusText, res);
+					return;
+				}
+				res = JSON.parse(res);
+				console.debug(res);
+			}
+
+			return res;
+		}
+		const commitUserInfo = async () => {
+			const d = {};
+			d.name = 'table td input[type=text][data-name=name]';
+			d.email = 'table td input[type=text][data-name=email]';
+			if (document.querySelectorAll(d.name).length  !== 1 ) { return; }
+			if (document.querySelectorAll(d.email).length !== 1 ) { return; }
+
+			d.name = document.querySelector(d.name);
+			d.email = document.querySelector(d.email);
+			d.name.style.backgroundColor = 'unset';
+			d.email.style.backgroundColor = 'unset';
+			if (d.name.value.trim().length === 0 || d.email.value.trim().length === 0) {
+				if (d.name.value.trim().length  === 0) { d.name.style.backgroundColor  = 'red'; }
+				if (d.email.value.trim().length === 0) { d.email.style.backgroundColor = 'red'; }
+				return;
+			}
+			updateUserInfo({
+				name: d.name.value,
+				email: d.email.value,
+			});
+		}
+		const fetchUserInfo = async () => {
+			let url = './info/';
+			let options = {};
+			let req = await fetch(url, {
+				method: 'GET',
+				headers: {
+					'Accept': 'application/json',
+					'Content-Type': 'application/json;utf-8',
+				},
+			});
+			let res = null;
+			console.log(req.status, req.statusText);
+
+			if (false) {
+			} else if (req.status === 401) {
+				location.replace('../auth/');
 				return;
 			} else {
 				res = await req.text();
@@ -113,7 +134,9 @@
 
 			{
 				session_histories_title = [
-					'ログイン日時/最終アクティビティ','接続元IPアドレス','端末情報',
+					'ログイン日時/最終アクティビティ',
+					'接続元IPアドレス',
+					'端末情報',
 				];
 				let d = [];
 				d.push(document.createElement('tr'));{
@@ -185,27 +208,6 @@
 					document.getElementById('session_histories').appendChild(d[d.length-1]);d.pop();
 				}
 			}
-		}
-		const commitUserInfo = async () => {
-			const d = {};
-			d.name = 'table td input[type=text][data-name=name]';
-			d.email = 'table td input[type=text][data-name=email]';
-			if (document.querySelectorAll(d.name).length  !== 1 ) { return; }
-			if (document.querySelectorAll(d.email).length !== 1 ) { return; }
-
-			d.name = document.querySelector(d.name);
-			d.email = document.querySelector(d.email);
-			d.name.style.backgroundColor = 'unset';
-			d.email.style.backgroundColor = 'unset';
-			if (d.name.value.trim().length === 0 || d.email.value.trim().length === 0) {
-				if (d.name.value.trim().length  === 0) { d.name.style.backgroundColor  = 'red'; }
-				if (d.email.value.trim().length === 0) { d.email.style.backgroundColor = 'red'; }
-				return;
-			}
-			updateUserInfo({
-				name: d.name.value,
-				email: d.email.value,
-			});
 		}
 		document.addEventListener('DOMContentLoaded', mergeUserInfo);
 	</script>
@@ -314,6 +316,7 @@
 						<td><input type="button" value="アカウント削除" onclick="deleteUser()"></td>
 					</tr>
 				</tbody>
+				<tbody id="app_links"></tbody>
 				<tbody id="session_histories"></tbody>
 			</table>
 		</div>
