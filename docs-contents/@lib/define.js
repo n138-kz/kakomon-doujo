@@ -53,3 +53,12 @@ document.addEventListener('DOMContentLoaded', async ()=>{
 		location.replace('./');
 	});
 });
+document.addEventListener('DOMContentLoaded', async ()=>{
+	// QR code 生成API を表示しているページのURLに上書き
+	Array.from(document.querySelectorAll('img.qrcode[src^="https://api.qrserver.com/v1/create-qr-code/"]')).map((e)=>{
+		e.src = e.src.split('?')[0];
+		e.src += `?data=${location.href.split('?')[0]}`;
+		e.alt = `QR code: ${location.href.split('?')[0]}`;
+		e.title = `QR code: ${location.href.split('?')[0]}`;
+	});
+});

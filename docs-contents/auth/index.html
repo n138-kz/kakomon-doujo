@@ -65,14 +65,6 @@
 				e.href += `&scope=${data.scope}`;
 			});
 		});
-		document.addEventListener('DOMContentLoaded', async ()=>{
-			Array.from(document.querySelectorAll('img.qrcode[src^="https://api.qrserver.com/v1/create-qr-code/"]')).map((e)=>{
-				e.src = e.src.split('?')[0];
-				e.src += `?data=${location.href.split('?')[0]}`;
-				e.alt = `QR code: ${location.href.split('?')[0]}`;
-				e.title = `QR code: ${location.href.split('?')[0]}`;
-			});
-		});
 		window.addEventListener('load', async ()=>{
 			let urlparam = get_GETarray();
 			urlparam['logout'] = urlparam['logout'] ?? null;
