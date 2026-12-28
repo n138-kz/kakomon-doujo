@@ -77,6 +77,28 @@
 			d.push(document.createElement('div'));{
 				d[d.length-1].style.verticalAlign = 'top';
 
+				d.push(document.createElement('ul'));{
+					d[d.length-1].style.paddingInlineStart = '0';
+					const l=[
+						{ name: 'サインイン / サインアップ', url: '../../auth/' },
+						{ name: '問題集TOP', url: '../../0/' },
+						{ name: 'プロファイル', url: '../../' },
+					];
+					for (let i=0; i<l.length; i++) {
+						d.push(document.createElement('li'));{
+							d[d.length-1].style.listStyle = 'none';
+							d.push(document.createElement('a'));{
+								d[d.length-1].target = '_self';
+								d[d.length-1].href = l[i].url;
+								d[d.length-1].textContent = l[i].name;
+							}
+							d[d.length-2].appendChild(d[d.length-1]);d.pop();
+						}
+						d[d.length-2].appendChild(d[d.length-1]);d.pop();
+					}
+				}
+				d[d.length-2].appendChild(d[d.length-1]);d.pop();
+
 				d.push(document.createElement('table'));{
 					d.push(document.createElement('thead'));{
 						d.push(document.createElement('tr'));{
