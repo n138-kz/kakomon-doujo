@@ -51,7 +51,7 @@
 			let res = await req.text();
 			let bin = JSON.parse(res);
 			data = {...data, ...bin.external.discord.bot};
-			console.debug(data);
+			console.debug('getDataConfig', data);
 
 			return data;
 		}
