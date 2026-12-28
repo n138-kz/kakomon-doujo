@@ -234,16 +234,6 @@
 				}
 			}
 		});
-		document.addEventListener('DOMContentLoaded', async ()=>{
-			// 履歴に現在の状態を追加する
-			history.pushState(null, null, window.location.href);
-
-			// 「戻る」ボタンが押されたときのイベントを検知する
-			window.addEventListener('popstate', () => {
-				// 強制的に指定のURLへリダイレクト（履歴を上書き）
-				location.replace('../auth/');
-			});
-		});
 		const proc_authncheck = async () => {
 			document.getElementById('link').textContent=null;
 
