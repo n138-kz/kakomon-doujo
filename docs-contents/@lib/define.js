@@ -1,4 +1,4 @@
-const URL_LOADING = 'https://cdn.pixabay.com/animation/2025/11/11/02/19/02-19-36-889_512.gif';
+const URL_LOADING = '/@lib/loading.gif';
 function base64urlToBuffer(base64url) {
 	const padding = '='.repeat((4 - (base64url.length % 4)) % 4);
 	const base64 = (base64url + padding).replace(/-/g, '+').replace(/_/g, '/');
