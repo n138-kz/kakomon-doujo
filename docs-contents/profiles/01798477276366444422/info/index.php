@@ -35,6 +35,7 @@ $proc->update_expires_at();
 
 $content = [
     'data' => [],
+    'legend' => [],
 ];
 
 error_log(__FILE__.'#'.__LINE__.': '. var_export([
@@ -59,6 +60,14 @@ if (false) {
 	error_log(var_export($resource, 1));
 
     $content['data'] = $resource;
+
+    $url = 'SELECT * FROM app_user_role ORDER BY id ASC;';
+	error_log(var_export($url, 1));
+
+    $resource = $proc->execSQL($url);
+	error_log(var_export($resource, 1));
+
+    $content['legend']['role'] = $resource;
 
     echo json_encode($content, JSON_PRETTY_PRINT|JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES);
 }

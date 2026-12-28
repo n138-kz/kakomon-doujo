@@ -177,7 +177,21 @@
 								d[d.length-2].appendChild(d[d.length-1]);d.pop();
 
 								d.push(document.createElement('td'));{
-									d[d.length-1].textContent = e_data['user_role'];
+									d.push(document.createElement('select'));{
+										for (let j=0; j<data.legend.role.length; j++) {
+											if (j>=3 && (data.legend.role[j].id&1)!==1) {
+												continue;
+											}
+
+											d.push(document.createElement('option'));{
+												d[d.length-1].value = data.legend.role[j].id;
+												d[d.length-1].textContent = `${data.legend.role[j].id} ${data.legend.role[j].description}`;
+											}
+											d[d.length-2].appendChild(d[d.length-1]);d.pop();
+										}
+									}
+									d[d.length-1].value = e_data['user_role'];
+									d[d.length-2].appendChild(d[d.length-1]);d.pop();
 								}
 								d[d.length-2].appendChild(d[d.length-1]);d.pop();
 
