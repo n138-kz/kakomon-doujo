@@ -253,6 +253,7 @@
 									d[d.length-1].textContent += `${e.ip_address.split(':')[0]}:${e.ip_address.split(':')[1]}`;
 									d[d.length-1].textContent += ':...';
 									d[d.length-1].textContent += `${e.ip_address.split(':')[e.ip_address.split(':').length-2]}:${e.ip_address.split(':').length-1}`;
+									d[d.length-1].textContent = e.ip_address;
 								} else {
 									d[d.length-1].textContent = e.ip_address;
 								}
