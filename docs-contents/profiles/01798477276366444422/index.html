@@ -1,0 +1,37 @@
+<!DOCTYPE html><html lang="ja" dir="ltr">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<base target="_blank">
+	<title>n138-kz.github.io</title>
+	<link rel="stylesheet" type="text/css" href="../../@lib/master.css" />
+	<meta http-equiv="refresh" content="300">
+	<style>
+	</style>
+	<script src="../../@lib/define.js"></script>
+	<script>
+		const buildPage = () => {
+			const d = [];
+			if (document.getElementsByClassName('container').length!==1) {
+				return;
+			}
+			const e_target = document.getElementsByClassName('container')[0];
+			e_target.textContent = '';
+
+			d.push(document.createElement('img'));{
+				d[d.length-1].style.height = '100px';
+				d[d.length-1].style.verticalAlign = 'top';
+				d[d.length-1].alt = '';
+				d[d.length-1].src = URL_LOADING;
+			}
+			e_target.appendChild(d[d.length-1]);d.pop();
+
+		}
+		document.addEventListener('DOMContentLoaded', buildPage);
+	</script>
+</head>
+<body>
+	<h1><a href="https://n138-kz.github.io">n138.jp</a></h1>
+	<div class="container"></div>
+</body>
+</html>
