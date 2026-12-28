@@ -260,6 +260,8 @@
 								d[d.length-1].href = `https://ipinfo.io/${e.ip_address}`;
 								d[d.length-1].dataset.info = `${ip.detail?.org ?? ''}|${ip.detail?.country ?? ''} ${ip.detail?.city ?? ''}`;
 								d[d.length-1].dataset.infoOrg = ip.detail?.org ?? '';
+								d[d.length-1].dataset.infoAsName = ip.detail?.as_name ?? '';
+								d[d.length-1].dataset.infoAsDomain = ip.detail?.as_domain ?? '';
 								d[d.length-1].dataset.infoCountry = ip.detail?.country ?? '';
 								d[d.length-1].dataset.infoCity = ip.detail?.city ?? '';
 								d[d.length-1].setAttribute('onclick', `window.open(this.href, 'ipinfo.io', 'noopener,noreferrer,width=500,height=300'); return false;return false;`);
@@ -279,7 +281,17 @@
 								d[d.length-2].appendChild(d[d.length-1]);d.pop();
 
 								d.push(document.createElement('small'));{
-									d[d.length-1].textContent = `${ip.detail?.org ?? ''}`;
+									d.push(document.createElement('a'));{
+										d[d.length-1].href = `https://${ip.detail?.as_domain ?? ''}`;
+										d[d.length-1].textContent = `${ip.detail?.asn ?? ''}`;
+										d[d.length-1].setAttribute('onclick', `window.open(this.href, 'ipinfo.io', 'noopener,noreferrer,width=500,height=300'); return false;return false;`);
+									}
+									d[d.length-2].appendChild(d[d.length-1]);d.pop();
+								}
+								d[d.length-2].appendChild(d[d.length-1]);d.pop();
+
+								d.push(document.createElement('small'));{
+									d[d.length-1].textContent = `${ip.detail?.as_name ?? ''}`;
 								}
 								d[d.length-2].appendChild(d[d.length-1]);d.pop();
 
