@@ -56,7 +56,7 @@
 			return data;
 		}
 		document.addEventListener('DOMContentLoaded', async ()=>{
-			const data = getDataConfig();
+			const data = await getDataConfig();
 			Array.from(document.querySelectorAll('a[href^="https://discord.com/oauth2/authorize"]')).map((e)=>{
 				e.href = `${e.href}?`.split('?')[0];
 				e.href += `?client_id=${data.client_id}`;
