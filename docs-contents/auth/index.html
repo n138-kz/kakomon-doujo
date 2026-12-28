@@ -31,7 +31,7 @@
 	</style>
 	<script src="../@lib/define.js"></script>
 	<script>
-		document.addEventListener('DOMContentLoaded', async ()=>{
+		const getDataConfig = async () => {
 			let data = {
 				'client_id': '',
 				'redirect_uri': location.href.split('?')[0],
@@ -43,17 +43,20 @@
 					'connections',
 				].join('+'),
 			};
-			{
-				let url = '../@lib/config.json/';
-				let req = await fetch(url);
-				console.log(req.status, req.statusText);
 
-				let res = await req.text();
-				let bin = JSON.parse(res);
-				data = {...data, ...bin.external.discord.bot};
-				console.log(data);
-			}
+			let url = '../@lib/config.json/';
+			let req = await fetch(url);
+			console.debug(req.status, req.statusText);
 
+			let res = await req.text();
+			let bin = JSON.parse(res);
+			data = {...data, ...bin.external.discord.bot};
+			console.debug(data);
+
+			return data;
+		}
+		document.addEventListener('DOMContentLoaded', async ()=>{
+			const data = getDataConfig();
 			Array.from(document.querySelectorAll('a[href^="https://discord.com/oauth2/authorize"]')).map((e)=>{
 				e.href = `${e.href}?`.split('?')[0];
 				e.href += `?client_id=${data.client_id}`;
