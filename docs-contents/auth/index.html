@@ -66,11 +66,6 @@
 			});
 		});
 		document.addEventListener('DOMContentLoaded', async ()=>{
-			Array.from(document.querySelectorAll('meta[http-equiv="refresh"]')).map((e)=>{
-				e.content = `${e.content.split(';')[0]};${location.href.split('?')[0]}`;
-			});
-		});
-		document.addEventListener('DOMContentLoaded', async ()=>{
 			Array.from(document.querySelectorAll('img.qrcode[src^="https://api.qrserver.com/v1/create-qr-code/"]')).map((e)=>{
 				e.src = e.src.split('?')[0];
 				e.src += `?data=${location.href.split('?')[0]}`;
