@@ -46,11 +46,17 @@
 					console.warn(req.status, req.statusText, res);
 					return;
 				}
-				res = JSON.parse(res);
-				console.debug(res);
+
+				try {
+					bin = JSON.parse(res);
+					console.debug(bin);
+				} catch (error) {
+					console.debug(res);
+					console.debug(error);
+				}
 			}
 
-			return res;
+			return bin;
 		}
 		const buildPage = async () => {
 			const d = [];
