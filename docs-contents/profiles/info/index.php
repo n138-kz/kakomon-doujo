@@ -51,7 +51,7 @@ if (false) {
 	$content['data']['alignment']['discord']['name'] = $resource['discord_username'] ?? NULL;
 	$content['data']['alignment']['discord']['email'] = $resource['discord_email'] ?? NULL;
 
-	$resource = $proc->execSQL('SELECT id,userid,ip_address,user_agent,expires_in,created_at,updated_at FROM app_authn_session WHERE userid = ? ORDER BY created_at DESC LIMIT 30;', [$_SESSION['uid']]);
+	$resource = $proc->execSQL('SELECT s.userid, s.ip_address, i.rawjson ip_detail, s.user_agent, s.expires_in, s.created_at, s.updated_at FROM app_authn_session s LEFT JOIN ipinfo_history i ON s.ip_address = i.ip WHERE s.userid = ? ORDER BY s.created_at DESC LIMIT 30;', [$_SESSION['uid']]);
 	$content['data']['session']['history'] = $resource ?? [];
 
 	http_response_code(204);
