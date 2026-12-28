@@ -136,6 +136,7 @@
 
 			{
 				session_histories_title = [
+					'#',
 					'ログイン日時/最終アクティビティ',
 					'接続元IPアドレス',
 					'端末情報',
@@ -148,6 +149,10 @@
 					for (let i=0; i<session_histories_title.length; i++) {
 						const e = session_histories_title[i];
 						d.push(document.createElement('th'));{
+							d[d.length-1].style.borderBottomColor = '#000000';
+							d[d.length-1].style.borderBottomWidth = '5px';
+							d[d.length-1].style.borderBottomStyle = 'double';
+
 							if (e.includes('/')) {
 								d.push(document.createTextNode(e.split('/')[0]));
 								d[d.length-2].appendChild(d[d.length-1]);d.pop();
@@ -170,13 +175,33 @@
 					const e = user.data.session.history[i];
 					d.push(document.createElement('tr'));{
 						d.push(document.createElement('td'));{
-							d[d.length-1].style.width = '150px';
+							d[d.length-1].style.borderBottomColor = '#000000';
+							d[d.length-1].style.borderBottomWidth = '1px';
+							d[d.length-1].style.borderBottomStyle = 'solid';
+							d[d.length-1].style.textAlign = 'right';
+
+							d.push(document.createElement('small'));{
+								d[d.length-1].textContent = i+1;
+							}
+							d[d.length-2].appendChild(d[d.length-1]);d.pop();
+						}
+						d[d.length-2].appendChild(d[d.length-1]);d.pop();
+
+						d.push(document.createElement('td'));{
+							d[d.length-1].style.borderBottomColor = '#000000';
+							d[d.length-1].style.borderBottomWidth = '1px';
+							d[d.length-1].style.borderBottomStyle = 'solid';
+
+							d[d.length-1].style.whiteSpace = 'nowrap';
+
 							d.push(document.createElement('img'));{
 								d[d.length-1].style.height = '1em';
+								d[d.length-1].style.verticalAlign = 'top';
 								d[d.length-1].alt = '';
 								d[d.length-1].src = URL_ICON_PADLOCK_1;
 							}
 							d[d.length-2].appendChild(d[d.length-1]);d.pop();
+
 							d.push(document.createElement('small'));{
 								d[d.length-1].textContent = new Date(e.created_at).toLocaleString();
 							}
@@ -187,10 +212,12 @@
 
 							d.push(document.createElement('img'));{
 								d[d.length-1].style.height = '1em';
+								d[d.length-1].style.verticalAlign = 'top';
 								d[d.length-1].alt = '';
 								d[d.length-1].src = URL_ICON_RELOAD;
 							}
 							d[d.length-2].appendChild(d[d.length-1]);d.pop();
+
 							d.push(document.createElement('small'));{
 								d[d.length-1].textContent = new Date(e.updated_at).toLocaleString();
 							}
@@ -199,6 +226,24 @@
 						d[d.length-2].appendChild(d[d.length-1]);d.pop();
 
 						d.push(document.createElement('td'));{
+							d[d.length-1].style.borderBottomColor = '#000000';
+							d[d.length-1].style.borderBottomWidth = '1px';
+							d[d.length-1].style.borderBottomStyle = 'solid';
+
+							d[d.length-1].style.whiteSpace = 'nowrap';
+
+							ip = {address: e.ip_address, detail: e.ip_detail,}
+							ip.detail = ip.detail !== null ? JSON.parse(ip.detail) : null;
+							if (ip.detail !== null) console.log(ip);
+
+							d.push(document.createElement('img'));{
+								d[d.length-1].style.height = '1em';
+								d[d.length-1].style.verticalAlign = 'top';
+								d[d.length-1].alt = '';
+								d[d.length-1].src = URL_ICON_ADDRESS_BOOK;
+							}
+							d[d.length-2].appendChild(d[d.length-1]);d.pop();
+
 							d.push(document.createElement('a'));{
 								if (e.ip_address.includes(':')) {
 									d[d.length-1].textContent = '';
@@ -209,15 +254,63 @@
 									d[d.length-1].textContent = e.ip_address;
 								}
 								d[d.length-1].href = `https://ipinfo.io/${e.ip_address}`;
+								d[d.length-1].dataset.info = `${ip.detail?.org ?? ''}|${ip.detail?.country ?? ''} ${ip.detail?.city ?? ''}`;
+								d[d.length-1].dataset.infoOrg = ip.detail?.org ?? '';
+								d[d.length-1].dataset.infoCountry = ip.detail?.country ?? '';
+								d[d.length-1].dataset.infoCity = ip.detail?.city ?? '';
 								d[d.length-1].setAttribute('onclick', `window.open(this.href, 'ipinfo.io', 'noopener,noreferrer,width=500,height=300'); return false;return false;`);
 							}
 							d[d.length-2].appendChild(d[d.length-1]);d.pop();
+
+							if (ip.detail !== null) {
+								d.push(document.createElement('br'));{}
+								d[d.length-2].appendChild(d[d.length-1]);d.pop();
+
+								d.push(document.createElement('img'));{
+									d[d.length-1].style.height = '1em';
+									d[d.length-1].style.verticalAlign = 'top';
+									d[d.length-1].alt = '';
+									d[d.length-1].src = URL_ICON_THE_EARTH_4;
+								}
+								d[d.length-2].appendChild(d[d.length-1]);d.pop();
+
+								d.push(document.createElement('small'));{
+									d[d.length-1].textContent = `${ip.detail?.org ?? ''}`;
+								}
+								d[d.length-2].appendChild(d[d.length-1]);d.pop();
+
+								d.push(document.createElement('small'));{
+									d.push(document.createElement('a'));{
+										d[d.length-1].href = `https://www.google.com/maps/?q=@${ip.detail?.loc ?? ''}`;
+										d[d.length-1].textContent = `${ip.detail?.country ?? ''} ${ip.detail?.city ?? ''}`;
+									}
+									d[d.length-2].appendChild(d[d.length-1]);d.pop();
+								}
+								d[d.length-2].appendChild(d[d.length-1]);d.pop();
+							}
 						}
 						d[d.length-2].appendChild(d[d.length-1]);d.pop();
 
 						d.push(document.createElement('td'));{
-							d.push(document.createElement('small'));{
+							d[d.length-1].style.borderBottomColor = '#000000';
+							d[d.length-1].style.borderBottomWidth = '1px';
+							d[d.length-1].style.borderBottomStyle = 'solid';
+
+							d.push(document.createElement('img'));{
+								d[d.length-1].style.height = '1em';
+								d[d.length-1].style.verticalAlign = 'top';
+								d[d.length-1].alt = '';
+								d[d.length-1].src = URL_ICON_SMARTPHONE;
+							}
+							d[d.length-2].appendChild(d[d.length-1]);d.pop();
+
+							d.push(document.createElement('textarea'));{
+								d[d.length-1].style.borderStyle = 'none';
+								d[d.length-1].style.backgroundColor = 'transparent';
+								d[d.length-1].style.width = `${e.user_agent.length}em`;
+								d[d.length-1].style.maxWidth = '500px';
 								d[d.length-1].textContent = e.user_agent;
+								d[d.length-1].readOnly = true;
 							}
 							d[d.length-2].appendChild(d[d.length-1]);d.pop();
 						}

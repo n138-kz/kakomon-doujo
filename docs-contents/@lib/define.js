@@ -1,6 +1,9 @@
 const URL_LOADING = '/@lib/loading.gif';
 const URL_ICON_PADLOCK_1 = '/@lib/padlock-1.webp';
 const URL_ICON_RELOAD = '/@lib/reload.webp';
+const URL_ICON_THE_EARTH_4 = '/@lib/theearth-4.webp';
+const URL_ICON_ADDRESS_BOOK = '/@lib/addressbook.webp';
+const URL_ICON_SMARTPHONE = '/@lib/smartphone.webp';
 
 function base64urlToBuffer(base64url) {
 	const padding = '='.repeat((4 - (base64url.length % 4)) % 4);
