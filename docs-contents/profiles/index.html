@@ -116,6 +116,7 @@
 			user.data.alignment.discord = user.data.alignment.discord ?? {};
 			user.data.alignment.discord.name  = user.data.alignment.discord.name  ?? {};
 			user.data.alignment.discord.email = user.data.alignment.discord.email ?? {};
+
 			Array.from(document.querySelectorAll('table td input[value*="登録"],table td input[value*="更新"]')).map((e)=>{
 				if (user.data.configured.name.length===0||user.data.configured.email.length===0) {
 					e.value = '登録';
@@ -126,9 +127,10 @@
 			Array.from(document.querySelectorAll('table td select')).map((e)=>{
 				e.dispatchEvent(new Event('change'));
 			});
+
 			document.querySelector('table td input[type=text][data-name=name]').value  = user.data.configured.name;
 			document.querySelector('table td input[type=text][data-name=email]').value = user.data.configured.email;
-			document.querySelector('table td output[data-name=userid]').value = user.user.app_userid;
+			document.querySelector('table td output[data-name=userid]').value     = user.user.app_userid;
 			document.querySelector('table td output[data-name=created_at]').value = user.user.created_at;
 			document.querySelector('table td output[data-name=updated_at]').value = user.user.updated_at;
 
@@ -138,9 +140,12 @@
 					'接続元IPアドレス',
 					'端末情報',
 				];
+
+				document.getElementById('session_histories').textContent='';
+
 				let d = [];
 				d.push(document.createElement('tr'));{
-					for (let i=0;i<session_histories_title.length; i++) {
+					for (let i=0; i<session_histories_title.length; i++) {
 						const e = session_histories_title[i];
 						d.push(document.createElement('th'));{
 							if (e.includes('/')) {
@@ -162,7 +167,7 @@
 				document.getElementById('session_histories').appendChild(d[d.length-1]);d.pop();
 
 				d = [];
-				for (let i=0;i<user.data.session.history.length; i++) {
+				for (let i=0; i<user.data.session.history.length; i++) {
 					const e = user.data.session.history[i];
 					d.push(document.createElement('tr'));{
 						d.push(document.createElement('td'));{
@@ -316,7 +321,9 @@
 						<td><input type="button" value="アカウント削除" onclick="deleteUser()"></td>
 					</tr>
 				</tbody>
-				<tbody id="app_links"></tbody>
+			</table>
+
+			<table>
 				<tbody id="session_histories"></tbody>
 			</table>
 		</div>
