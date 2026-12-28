@@ -53,7 +53,8 @@ if (false) {
         'u.app_username as user_app_username',
         'u.email as user_app_email',
         'u.role as user_role',
-    ]).' FROM app_user u ORDER BY u.created_at ASC;';
+        'sub1.role as installationtechniciandigitalclass1_role',
+    ]).' FROM app_user u LEFT JOIN installationtechniciandigitalclass1_user sub1 ON u.id = sub1.id ORDER BY u.created_at ASC;';
 	error_log(var_export($url, 1));
 
     $resource = $proc->execSQL($url);
