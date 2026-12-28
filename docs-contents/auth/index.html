@@ -70,11 +70,12 @@
 			urlparam['logout'] = urlparam['logout'] ?? null;
 			urlparam['code'] = urlparam['code'] ?? null;
 			urlparam['iss'] = urlparam['iss'] ? decodeURIComponent(urlparam['iss']) : null;
+
+			/* URLを綺麗にする */
+			history.replaceState(null, '', location.pathname);
+
 			if (false) {
 			} else if (urlparam['logout'] !== null) {
-				/* URLを綺麗にする */
-				history.replaceState(null, '', location.pathname);
-
 				const formData = new FormData();
 				formData.append('logout', urlparam['logout']);
 				console.log([...formData.entries()]);
@@ -125,9 +126,6 @@
 					}
 				}
 			} else if (urlparam['code'] !== null && urlparam['iss'] !== null) {
-				/* URLを綺麗にする */
-				history.replaceState(null, '', location.pathname);
-
 				const formData = new FormData();
 				formData.append('credential', btoa(stringToBinary(urlparam['code'])));
 				formData.append('iss', urlparam['iss']);
