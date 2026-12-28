@@ -7,16 +7,51 @@
 	<link rel="stylesheet" type="text/css" href="../../@lib/master.css" />
 	<meta http-equiv="refresh" content="300">
 	<style>
+		table thead th {
+			border-style: solid;
+			border-width: 1px;
+			border-color: #000000;
+		}
 	</style>
 	<script src="../../@lib/define.js"></script>
 	<script>
-		const buildPage = () => {
+		const getData = async () => {
+			let url = './info/';
+			let options = {};
+			let req = await fetch(url, {
+				method: 'GET',
+				headers: {
+					'Accept': 'application/json',
+					'Content-Type': 'application/json;utf-8',
+				},
+			});
+			let res = null;
+			console.log(req.status, req.statusText);
+
+			if (false) {
+			} else if (req.status === 401) {
+				location.replace('../../auth/');
+				return;
+			} else if (req.status === 204) {
+				return;
+			} else {
+				res = await req.text();
+				if (res.length===0) {
+					console.warn(req.status, req.statusText, res);
+					return;
+				}
+				res = JSON.parse(res);
+				console.debug(res);
+			}
+
+			return res;
+		}
+		const buildPage = async () => {
 			const d = [];
 			if (document.getElementsByClassName('container').length!==1) {
 				return;
 			}
 			const e_target = document.getElementsByClassName('container')[0];
-			e_target.textContent = '';
 
 			d.push(document.createElement('img'));{
 				d[d.length-1].style.height = '100px';
@@ -24,8 +59,59 @@
 				d[d.length-1].alt = '';
 				d[d.length-1].src = URL_LOADING;
 			}
+			e_target.textContent = '';
 			e_target.appendChild(d[d.length-1]);d.pop();
 
+			d.push(document.createElement('div'));{
+				d[d.length-1].style.verticalAlign = 'top';
+
+				d.push(document.createElement('table'));{
+					d.push(document.createElement('thead'));{
+						d.push(document.createElement('tr'));{
+							d.push(document.createElement('th'));{
+								d[d.length-1].textContent = 'user.id';
+							}
+							d[d.length-2].appendChild(d[d.length-1]);d.pop();
+
+							d.push(document.createElement('th'));{
+								d[d.length-1].textContent = 'user.created_at';
+							}
+							d[d.length-2].appendChild(d[d.length-1]);d.pop();
+
+							d.push(document.createElement('th'));{
+								d[d.length-1].textContent = 'user.updated_at';
+							}
+							d[d.length-2].appendChild(d[d.length-1]);d.pop();
+
+							d.push(document.createElement('th'));{
+								d[d.length-1].textContent = 'user.app_username';
+							}
+							d[d.length-2].appendChild(d[d.length-1]);d.pop();
+
+							d.push(document.createElement('th'));{
+								d[d.length-1].textContent = 'user.app_email';
+							}
+							d[d.length-2].appendChild(d[d.length-1]);d.pop();
+
+							d.push(document.createElement('th'));{
+								d[d.length-1].textContent = 'user.role';
+							}
+							d[d.length-2].appendChild(d[d.length-1]);d.pop();
+
+						}
+						d[d.length-2].appendChild(d[d.length-1]);d.pop();
+					}
+					d[d.length-2].appendChild(d[d.length-1]);d.pop();
+
+					let data = await getData();
+					d.push(document.createElement('tbody'));{
+					}
+					d[d.length-2].appendChild(d[d.length-1]);d.pop();
+				}
+				d[d.length-2].appendChild(d[d.length-1]);d.pop();
+			}
+			e_target.textContent = '';
+			e_target.appendChild(d[d.length-1]);d.pop();
 		}
 		document.addEventListener('DOMContentLoaded', buildPage);
 	</script>
