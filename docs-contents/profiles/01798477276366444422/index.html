@@ -12,6 +12,12 @@
 			border-width: 1px;
 			border-color: #000000;
 		}
+		table tbody td {
+			border-bottom-style: solid;
+			border-bottom-width: 1px;
+			border-bottom-color: #000000;
+			white-space: nowrap;
+		}
 	</style>
 	<script src="../../@lib/define.js"></script>
 	<script>
@@ -103,8 +109,81 @@
 					}
 					d[d.length-2].appendChild(d[d.length-1]);d.pop();
 
-					let data = await getData();
+					const data = await getData();
 					d.push(document.createElement('tbody'));{
+						for (let i=0; i<data.data.length; i++) {
+							const e_data = data.data[i];
+							d.push(document.createElement('tr'));{
+								d.push(document.createElement('td'));{
+									for (let j=0; j<e_data['user_id'].split('-').length; j++) {
+										if (j!==0) {
+											d.push(document.createElement('br'));{}
+											d[d.length-2].appendChild(d[d.length-1]);d.pop();
+
+											d.push(document.createElement('span'));{
+												d[d.length-1].textContent = '-';
+											}
+											d[d.length-2].appendChild(d[d.length-1]);d.pop();
+										}
+
+										d.push(document.createElement('span'));{
+											d[d.length-1].textContent = e_data['user_id'].split('-')[j];
+										}
+										d[d.length-2].appendChild(d[d.length-1]);d.pop();
+									}
+								}
+								d[d.length-2].appendChild(d[d.length-1]);d.pop();
+
+								d.push(document.createElement('td'));{
+									d.push(document.createElement('span'));{
+										d[d.length-1].textContent = new Date(e_data['user_created_at']).toLocaleDateString();
+									}
+									d[d.length-2].appendChild(d[d.length-1]);d.pop();
+
+									d.push(document.createElement('br'));{}
+									d[d.length-2].appendChild(d[d.length-1]);d.pop();
+
+									d.push(document.createElement('span'));{
+										d[d.length-1].textContent = new Date(e_data['user_created_at']).toLocaleTimeString();
+									}
+									d[d.length-2].appendChild(d[d.length-1]);d.pop();
+								}
+								d[d.length-2].appendChild(d[d.length-1]);d.pop();
+
+								d.push(document.createElement('td'));{
+									d.push(document.createElement('span'));{
+										d[d.length-1].textContent = new Date(e_data['user_updated_at']).toLocaleDateString();
+									}
+									d[d.length-2].appendChild(d[d.length-1]);d.pop();
+
+									d.push(document.createElement('br'));{}
+									d[d.length-2].appendChild(d[d.length-1]);d.pop();
+
+									d.push(document.createElement('span'));{
+										d[d.length-1].textContent = new Date(e_data['user_updated_at']).toLocaleTimeString();
+									}
+									d[d.length-2].appendChild(d[d.length-1]);d.pop();
+								}
+								d[d.length-2].appendChild(d[d.length-1]);d.pop();
+
+								d.push(document.createElement('td'));{
+									d[d.length-1].textContent = e_data['user_app_username'];
+								}
+								d[d.length-2].appendChild(d[d.length-1]);d.pop();
+
+								d.push(document.createElement('td'));{
+									d[d.length-1].textContent = e_data['user_app_email'];
+								}
+								d[d.length-2].appendChild(d[d.length-1]);d.pop();
+
+								d.push(document.createElement('td'));{
+									d[d.length-1].textContent = e_data['user_role'];
+								}
+								d[d.length-2].appendChild(d[d.length-1]);d.pop();
+
+							}
+							d[d.length-2].appendChild(d[d.length-1]);d.pop();
+						}
 					}
 					d[d.length-2].appendChild(d[d.length-1]);d.pop();
 				}
