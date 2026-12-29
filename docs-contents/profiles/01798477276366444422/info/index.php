@@ -157,9 +157,20 @@ if (false) {
             'uid' => $v_data['uid'],
             'val' => $v_data['value'],
         ]);
-        error_log(var_export($resource, 1));
+        error_log(__FILE__.'#'.__LINE__.PHP_EOL.var_export($resource, 1));
+        http_response_code(204);
+        if (!$resource['ok']) {
+            http_response_code(500);
+            $m = json_encode([
+                'status' => http_response_code(),
+                'error' => [
+                    'title' => 'Internal Server Error',
+                    'message' => 'Please check the app log.',
+                ],
+            ]);
+            error_log($m); die($m);
+        }
     }
-    echo json_encode($_POST);
 } else {
     http_response_code(405);
 }
