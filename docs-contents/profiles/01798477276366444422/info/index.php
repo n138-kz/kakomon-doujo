@@ -53,7 +53,7 @@ foreach ($role['role_descr'] as $k => $v) {
     /* * ($role['user'] & DB_ACCESS_LEVEL_FLAG_REGIST) !== 0 * */
     /* * ($role['user'] & DB_ACCESS_LEVEL_FLAG_DELETE) !== 0 * */
 }
-if (!(($role['user'] & DB_ACCESS_LEVEL_FLAG_COMBI_MANAGE) !== 0)) {
+if (!(($role['user'] & DB_ACCESS_LEVEL_FLAG_COMBI_MANAGE) >= DB_ACCESS_LEVEL_FLAG_COMBI_MANAGE)) {
     http_response_code(403);
     header('Content-Type: application/json');
     $m = json_encode([
