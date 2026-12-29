@@ -8,24 +8,24 @@ session_start();
 require_once('/app/define.php');
 
 class ar4pdwv9ztygsbqg extends local {
-	private $conn_database = null;
-	public function __construct () {
-		parent::init();
-		$this->config = parent::config('get');
-		$this->conn_database = parent::connectDB($this->config['internal']['database']);
-	}
-	public function execSQL ($sql, $args=[]) {
-		try {
-			$stm = $this->conn_database->prepare($sql);
-			$stm->execute($args);
-			$res = $stm->fetchAll(\PDO::FETCH_ASSOC);
-			return $res;
-		} catch (\PDOException $e) {
-			if ($this->conn_database->inTransaction()) { $this->conn_database->rollback(); }
-			error_log('Error has occured on '.$e->getFile().'#'.$e->getLine());
-			error_log('[Stack trace]'.PHP_EOL.'[0] '.$e->getMessage().PHP_EOL.'[1] '.$e->getTraceAsString());
-		}
-	}
+    private $conn_database = null;
+    public function __construct () {
+        parent::init();
+        $this->config = parent::config('get');
+        $this->conn_database = parent::connectDB($this->config['internal']['database']);
+    }
+    public function execSQL ($sql, $args=[]) {
+        try {
+            $stm = $this->conn_database->prepare($sql);
+            $stm->execute($args);
+            $res = $stm->fetchAll(\PDO::FETCH_ASSOC);
+            return $res;
+        } catch (\PDOException $e) {
+            if ($this->conn_database->inTransaction()) { $this->conn_database->rollback(); }
+            error_log('Error has occured on '.$e->getFile().'#'.$e->getLine());
+            error_log('[Stack trace]'.PHP_EOL.'[0] '.$e->getMessage().PHP_EOL.'[1] '.$e->getTraceAsString());
+        }
+    }
 }
 
 use \n138\local;
@@ -39,19 +39,19 @@ $content = [
 ];
 
 error_log(__FILE__.'#'.__LINE__.': '. var_export([
-	'content_type' => $_SERVER['HTTP_CONTENT_TYPE'],
-	'accept' => $_SERVER['HTTP_ACCEPT'],
-	'request_method' => $_SERVER['REQUEST_METHOD'],
+    'content_type' => $_SERVER['HTTP_CONTENT_TYPE'],
+    'accept' => $_SERVER['HTTP_ACCEPT'],
+    'request_method' => $_SERVER['REQUEST_METHOD'],
 ], 1));
 
 $role = $proc->role('app');
 foreach ($role['role_descr'] as $k => $v) {
-	define('DB_ACCESS_LEVEL_FLAG_'.$v['description'], $v['id']);
-	/* * ($role['user'] & DB_ACCESS_LEVEL_FLAG_SEARCH) !== 0 * */
-	/* * ($role['user'] & DB_ACCESS_LEVEL_FLAG_READ) !== 0 * */
-	/* * ($role['user'] & DB_ACCESS_LEVEL_FLAG_UPDATE) !== 0 * */
-	/* * ($role['user'] & DB_ACCESS_LEVEL_FLAG_REGIST) !== 0 * */
-	/* * ($role['user'] & DB_ACCESS_LEVEL_FLAG_DELETE) !== 0 * */
+    define('DB_ACCESS_LEVEL_FLAG_'.$v['description'], $v['id']);
+    /* * ($role['user'] & DB_ACCESS_LEVEL_FLAG_SEARCH) !== 0 * */
+    /* * ($role['user'] & DB_ACCESS_LEVEL_FLAG_READ) !== 0 * */
+    /* * ($role['user'] & DB_ACCESS_LEVEL_FLAG_UPDATE) !== 0 * */
+    /* * ($role['user'] & DB_ACCESS_LEVEL_FLAG_REGIST) !== 0 * */
+    /* * ($role['user'] & DB_ACCESS_LEVEL_FLAG_DELETE) !== 0 * */
 }
 if (!(($role['user'] & DB_ACCESS_LEVEL_FLAG_COMBI_MANAGE) !== 0)) {
     http_response_code(403);
@@ -85,65 +85,65 @@ if (false) {
         'u.role as user_role',
         'sub1.role as installationtechniciandigitalclass1_role',
     ]).' FROM app_user u LEFT JOIN installationtechniciandigitalclass1_user sub1 ON u.id = sub1.id ORDER BY u.created_at ASC;';
-	error_log(var_export($sql, 1));
+    error_log(var_export($sql, 1));
 
     $resource = $proc->execSQL($sql);
-	error_log(var_export($resource, 1));
+    error_log(var_export($resource, 1));
 
     $content['data'] = $resource;
 
     $sql = 'SELECT * FROM app_user_role ORDER BY id ASC;';
-	error_log(var_export($sql, 1));
+    error_log(var_export($sql, 1));
 
     $resource = $proc->execSQL($sql);
-	error_log(var_export($resource, 1));
+    error_log(var_export($resource, 1));
 
     $content['legend']['role'] = $resource;
 
     $sql = "SELECT n.nspname as schema, c.relname as name, CASE c.relkind WHEN 'r' THEN 'table' WHEN 'v' THEN 'view' WHEN 'm' THEN 'materialized view' WHEN 'i' THEN 'index' WHEN 'S' THEN 'sequence' WHEN 't' THEN 'TOAST table' WHEN 'f' THEN 'foreign table' WHEN 'p' THEN 'partitioned table' WHEN 'I' THEN 'partitioned index' END as type, pg_catalog.pg_get_userbyid(c.relowner) as owner FROM pg_catalog.pg_class c LEFT JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace LEFT JOIN pg_catalog.pg_am am ON am.oid = c.relam WHERE c.relkind IN ('r','p','v','m','S','f','') AND n.nspname <> 'pg_catalog' AND n.nspname !~ '^pg_toast' AND n.nspname <> 'information_schema' AND pg_catalog.pg_table_is_visible(c.oid) ORDER BY 1,2;";
-	error_log(var_export($sql, 1));
+    error_log(var_export($sql, 1));
 
     $resource = $proc->execSQL($sql);
-	error_log(var_export($resource, 1));
+    error_log(var_export($resource, 1));
 
     $content['legend']['d'] = $resource;
 
     $sql = "SELECT n.nspname as Schema, c.relname as Name, CASE c.relkind WHEN 'r' THEN 'table' WHEN 'v' THEN 'view' WHEN 'm' THEN 'materialized view' WHEN 'i' THEN 'index' WHEN 'S' THEN 'sequence' WHEN 't' THEN 'TOAST table' WHEN 'f' THEN 'foreign table' WHEN 'p' THEN 'partitioned table' WHEN 'I' THEN 'partitioned index' END as Type, pg_catalog.pg_get_userbyid(c.relowner) as Owner FROM pg_catalog.pg_class c LEFT JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace LEFT JOIN pg_catalog.pg_am am ON am.oid = c.relam WHERE c.relkind IN ('r','p','') AND n.nspname <> 'pg_catalog' AND n.nspname !~ '^pg_toast' AND n.nspname <> 'information_schema' AND pg_catalog.pg_table_is_visible(c.oid) ORDER BY 1,2;";
-	error_log(var_export($sql, 1));
+    error_log(var_export($sql, 1));
 
     $resource = $proc->execSQL($sql);
-	error_log(var_export($resource, 1));
+    error_log(var_export($resource, 1));
 
     $content['legend']['dt'] = $resource;
 
     $sql = "SELECT n.nspname as Schema, c.relname as Name, CASE c.relkind WHEN 'r' THEN 'table' WHEN 'v' THEN 'view' WHEN 'm' THEN 'materialized view' WHEN 'i' THEN 'index' WHEN 'S' THEN 'sequence' WHEN 't' THEN 'TOAST table' WHEN 'f' THEN 'foreign table' WHEN 'p' THEN 'partitioned table' WHEN 'I' THEN 'partitioned index' END as Type, pg_catalog.pg_get_userbyid(c.relowner) as Owner FROM pg_catalog.pg_class c LEFT JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace WHERE c.relkind IN ('v','') AND n.nspname <> 'pg_catalog' AND n.nspname !~ '^pg_toast' AND n.nspname <> 'information_schema' AND pg_catalog.pg_table_is_visible(c.oid) ORDER BY 1,2;";
-	error_log(var_export($sql, 1));
+    error_log(var_export($sql, 1));
 
     $resource = $proc->execSQL($sql);
-	error_log(var_export($resource, 1));
+    error_log(var_export($resource, 1));
 
     $content['legend']['dv'] = $resource;
 
     echo json_encode($content, JSON_PRETTY_PRINT|JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES);
 } elseif ($_SERVER['REQUEST_METHOD']=='POST') {
-	if (false) {
-	} elseif (explode(';', $_SERVER['CONTENT_TYPE'])[0]==='application/json') {
-		header('Content-Type: application/json; charset=UTF-8');
-		$_POST = file_get_contents('php://input');
-		$_POST = json_decode($_POST, true);
-		$_REQUEST = array_merge($_REQUEST, $_POST);
-		if (json_last_error() !== JSON_ERROR_NONE) {
-			http_response_code(400);
-			$m = json_encode([
-				'status' => http_response_code(),
-				'error' => [
-					'title' => 'Invalid JSON.',
-					'message' => 'Contains invalid JSON format.',
-				],
-			]);
-			error_log($m); die($m);
-		}
-	} elseif (explode(';', $_SERVER['CONTENT_TYPE'])[0]==='multipart/form-data') {}
+    if (false) {
+    } elseif (explode(';', $_SERVER['CONTENT_TYPE'])[0]==='application/json') {
+        header('Content-Type: application/json; charset=UTF-8');
+        $_POST = file_get_contents('php://input');
+        $_POST = json_decode($_POST, true);
+        $_REQUEST = array_merge($_REQUEST, $_POST);
+        if (json_last_error() !== JSON_ERROR_NONE) {
+            http_response_code(400);
+            $m = json_encode([
+                'status' => http_response_code(),
+                'error' => [
+                    'title' => 'Invalid JSON.',
+                    'message' => 'Contains invalid JSON format.',
+                ],
+            ]);
+            error_log($m); die($m);
+        }
+    } elseif (explode(';', $_SERVER['CONTENT_TYPE'])[0]==='multipart/form-data') {}
     echo json_encode($_POST);
 } else {
     http_response_code(405);
