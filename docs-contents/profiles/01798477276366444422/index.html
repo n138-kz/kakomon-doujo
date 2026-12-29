@@ -61,7 +61,7 @@
 				location.replace('../../auth/');
 				return;
 			} else if (req.status === 204) {
-				return;
+				return true;
 			} else {
 				res = await req.text();
 				if (res.length===0) {
@@ -72,14 +72,14 @@
 				try {
 					bin = JSON.parse(res);
 					console.debug(bin);
+					return bin;
 				} catch (error) {
-					bin = null;
 					console.debug(res);
 					console.debug(error);
+					return;
 				}
 			}
-
-			return bin;
+			return;
 		}
 		const getData = async () => {
 			let url = './info/';
@@ -504,8 +504,8 @@
 					});
 				});
 			});
-			Array.from(d[d.length-1].querySelectorAll('[data-name="resources-update"]')).map(el=>{
-				el.addEventListener('click', ()=>{
+			Array.from(d[d.length-1].querySelectorAll('[data-name="resources-update"]')).map(async el=>{
+				el.addEventListener('click', async ()=>{
 					const cascade = [];
 					const cascade_core = document.querySelectorAll('[data-changed="true"][data-name="select-role"]');
 					const cascade_userid = Array.from(cascade_core).map(els1=>els1.parentNode.parentNode.parentNode.parentNode.parentNode.parentNode.querySelector('td').textContent);
@@ -520,9 +520,15 @@
 					}
 					console.log(cascade, cascade_userid, cascade_key, cascade_value, cascade_core);
 
-					putData(cascade);
-
-					location.replace(location.href.split('?')[0]);
+					if (await putData(cascade) !== true) {
+						el.disabled = true;
+						el.classList.remove('btn-blink');
+						el.style.backgroundColor = 'pink';
+						Array.from(cascade_core).map(els1=>els1.style.backgroundColor = 'pink');
+						window.alert('Error');
+						return;
+					}
+					buildPage();
 				});
 			});
 
