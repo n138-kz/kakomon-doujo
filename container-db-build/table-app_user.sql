@@ -17,12 +17,11 @@ DECLARE
   unix_ts_ms bytea;
   uuid_bytes bytea;
 BEGIN
-  -- 48ビットのミリ秒タイムスタンプを取得
+  -- 48ビット(6バイト)のミリ秒タイムスタンプを取得
   unix_ts_ms = substring(int8send(floor(extract(epoch FROM clock_timestamp()) * 1000)::bigint) FROM 3);
 
-  -- タイムスタンプ(6バイト) + ランダム値(10バイト) を結合
-  -- ※ pgcrypto がない場合は gen_random_uuid() からバイト列を切り出して代用可能
-  uuid_bytes = unix_ts_ms || decode(replace(gen_random_uuid()::text, '-', ''), 'hex');
+  -- タイムスタンプ(6バイト) + ランダム値(先頭10バイト) を結合して16バイトにする
+  uuid_bytes = unix_ts_ms || substring(decode(replace(gen_random_uuid()::text, '-', ''), 'hex') FROM 1 FOR 10);
 
   -- バージョン7 (0x70) とバリアント (0x80) のビットを設定
   uuid_bytes = set_byte(uuid_bytes, 6, (get_byte(uuid_bytes, 6) & 15) | 112);
