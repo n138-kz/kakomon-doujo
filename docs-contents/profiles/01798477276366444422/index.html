@@ -283,7 +283,7 @@
 				d[d.length-2].appendChild(d[d.length-1]);d.pop();
 			}
 			console.log(d[d.length-1], d[d.length-1].querySelectorAll('[data-name="select-role"]'));
-			
+
 			Array.from(d[d.length-1].querySelectorAll('[data-name="select-role"]')).map(el=>{
 				el.addEventListener('change', ()=>{
 					el.style.backgroundColor = 'khaki';
