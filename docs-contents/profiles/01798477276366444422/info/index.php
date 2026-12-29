@@ -125,4 +125,6 @@ if (false) {
     $content['legend']['dv'] = $resource;
 
     echo json_encode($content, JSON_PRETTY_PRINT|JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES);
+} else {
+    http_response_code(405);
 }
