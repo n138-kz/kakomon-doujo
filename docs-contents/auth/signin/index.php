@@ -411,7 +411,7 @@ class auth extends local {
 							$res['id'] = $res['id'] ?? '_';
 							$res['rawjson'] = json_decode($res['rawjson'], true) ?? [];
 							$session_user = $res;
-	
+
 							$sql = 'UPDATE app_user SET rawjson=? WHERE id=?';
 							$stm = $this->conn_database->prepare($sql);
 							$res = $stm->execute([
@@ -437,14 +437,36 @@ class auth extends local {
 							]);
 						}
 					}
-					
+
+					if (!(isset($session_user) && isset($session_user['id']))) {
+						if ($this->conn_database->inTransaction()) { $this->conn_database->rollback(); }
+						throw new \Exception('Unable get id');
+					}
+
+					{
+						$url = 'https://discord.com/api/v10/users/@me/guilds';
+
+						$sql = "DELETE FROM app_user_connections_discord_guilds WHERE id = ?;";
+						$stm = $this->conn_database->prepare($sql);
+						$res = $stm->execute([
+							$session_user['id'],
+						]);
+
+						$sql = "INSERT INTO app_user_connections_discord_guilds (id, rawjson, discord_uid) VALUES (?, ?, ?);";
+						$stm = $this->conn_database->prepare($sql);
+
+						foreach ($api_result[$url][count($api_result[$url])-1] as $api_result_k => $api_result_v) {
+							$res = $stm->execute([
+								$session_user['id'],
+								json_encode($api_result_v, JSON_UNESCAPED_UNICODE|JSON_INVALID_UTF8_IGNORE),
+								(int)$discord_user['id'],
+							]);
+						}
+					}
+
 					if ($this->conn_database->inTransaction()) { $this->conn_database->commit(); }
 				}
-					
-				if (!(isset($session_user) && isset($session_user['id']))) {
-					if ($this->conn_database->inTransaction()) { $this->conn_database->rollback(); }
-					throw new \Exception('Unable get id');
-				}
+
 				if (!$this->conn_database->inTransaction()) { $this->conn_database->beginTransaction(); }
 				$sql = 'INSERT INTO app_authn_session (userid, ip_address, user_agent, expires_in, payload) VALUES (?,?,?,?,?)';
 				$stm = $this->conn_database->prepare($sql);
