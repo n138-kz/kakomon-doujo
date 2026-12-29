@@ -7,10 +7,15 @@
 	<link rel="stylesheet" type="text/css" href="../../@lib/master.css" />
 	<meta http-equiv="refresh" content="300">
 	<style>
-		table thead th {
+		table {
 			border-style: solid;
 			border-width: 1px;
 			border-color: #000000;
+		}
+		table thead th {
+			border-bottom-style: solid;
+			border-bottom-width: 1px;
+			border-bottom-color: #000000;
 		}
 		table tbody td {
 			border-bottom-style: solid;
@@ -108,27 +113,7 @@
 							d[d.length-2].appendChild(d[d.length-1]);d.pop();
 
 							d.push(document.createElement('th'));{
-								d[d.length-1].textContent = 'user.created_at';
-							}
-							d[d.length-2].appendChild(d[d.length-1]);d.pop();
-
-							d.push(document.createElement('th'));{
-								d[d.length-1].textContent = 'user.updated_at';
-							}
-							d[d.length-2].appendChild(d[d.length-1]);d.pop();
-
-							d.push(document.createElement('th'));{
-								d[d.length-1].textContent = 'user.app_username';
-							}
-							d[d.length-2].appendChild(d[d.length-1]);d.pop();
-
-							d.push(document.createElement('th'));{
-								d[d.length-1].textContent = 'user.app_email';
-							}
-							d[d.length-2].appendChild(d[d.length-1]);d.pop();
-
-							d.push(document.createElement('th'));{
-								d[d.length-1].textContent = 'user.role';
+								d[d.length-1].textContent = 'user.*';
 							}
 							d[d.length-2].appendChild(d[d.length-1]);d.pop();
 
@@ -163,62 +148,131 @@
 								d[d.length-2].appendChild(d[d.length-1]);d.pop();
 
 								d.push(document.createElement('td'));{
-									d.push(document.createElement('span'));{
-										d[d.length-1].textContent = new Date(e_data['user_created_at']).toLocaleDateString();
-									}
-									d[d.length-2].appendChild(d[d.length-1]);d.pop();
+									d.push(document.createElement('table'));{
+										d.push(document.createElement('tbody'));{
+											d.push(document.createElement('tr'));{
+												d.push(document.createElement('th'));{
+													d[d.length-1].textContent = 'created_at';
+												}
+												d[d.length-2].appendChild(d[d.length-1]);d.pop();
 
-									d.push(document.createElement('br'));{}
-									d[d.length-2].appendChild(d[d.length-1]);d.pop();
+												d.push(document.createElement('td'));{
+													d.push(document.createElement('span'));{
+														d[d.length-1].textContent = new Date(e_data['user_created_at']).toLocaleString();
+													}
+													d[d.length-2].appendChild(d[d.length-1]);d.pop();
+												}
+												d[d.length-2].appendChild(d[d.length-1]);d.pop();
 
-									d.push(document.createElement('span'));{
-										d[d.length-1].textContent = new Date(e_data['user_created_at']).toLocaleTimeString();
-									}
-									d[d.length-2].appendChild(d[d.length-1]);d.pop();
-								}
-								d[d.length-2].appendChild(d[d.length-1]);d.pop();
-
-								d.push(document.createElement('td'));{
-									d.push(document.createElement('span'));{
-										d[d.length-1].textContent = new Date(e_data['user_updated_at']).toLocaleDateString();
-									}
-									d[d.length-2].appendChild(d[d.length-1]);d.pop();
-
-									d.push(document.createElement('br'));{}
-									d[d.length-2].appendChild(d[d.length-1]);d.pop();
-
-									d.push(document.createElement('span'));{
-										d[d.length-1].textContent = new Date(e_data['user_updated_at']).toLocaleTimeString();
-									}
-									d[d.length-2].appendChild(d[d.length-1]);d.pop();
-								}
-								d[d.length-2].appendChild(d[d.length-1]);d.pop();
-
-								d.push(document.createElement('td'));{
-									d[d.length-1].textContent = e_data['user_app_username'];
-								}
-								d[d.length-2].appendChild(d[d.length-1]);d.pop();
-
-								d.push(document.createElement('td'));{
-									d[d.length-1].textContent = e_data['user_app_email'];
-								}
-								d[d.length-2].appendChild(d[d.length-1]);d.pop();
-
-								d.push(document.createElement('td'));{
-									d.push(document.createElement('select'));{
-										for (let j=0; j<data.legend.role.length; j++) {
-											if (j>=3 && (data.legend.role[j].id&1)!==1) {
-												continue;
 											}
+											d[d.length-2].appendChild(d[d.length-1]);d.pop();
 
-											d.push(document.createElement('option'));{
-												d[d.length-1].value = data.legend.role[j].id;
-												d[d.length-1].textContent = `${data.legend.role[j].id} ${data.legend.role[j].description}`;
+											d.push(document.createElement('tr'));{
+												d.push(document.createElement('th'));{
+													d[d.length-1].textContent = 'updated_at';
+												}
+												d[d.length-2].appendChild(d[d.length-1]);d.pop();
+
+												d.push(document.createElement('td'));{
+													d.push(document.createElement('span'));{
+														d[d.length-1].textContent = new Date(e_data['user_updated_at']).toLocaleString();
+													}
+													d[d.length-2].appendChild(d[d.length-1]);d.pop();
+												}
+												d[d.length-2].appendChild(d[d.length-1]);d.pop();
+
+											}
+											d[d.length-2].appendChild(d[d.length-1]);d.pop();
+
+											d.push(document.createElement('tr'));{
+												d.push(document.createElement('th'));{
+													d[d.length-1].textContent = 'app_username';
+												}
+												d[d.length-2].appendChild(d[d.length-1]);d.pop();
+
+												d.push(document.createElement('td'));{
+													d[d.length-1].textContent = e_data['user_app_username'];
+												}
+												d[d.length-2].appendChild(d[d.length-1]);d.pop();
+
+											}
+											d[d.length-2].appendChild(d[d.length-1]);d.pop();
+
+											d.push(document.createElement('tr'));{
+												d.push(document.createElement('th'));{
+													d[d.length-1].textContent = 'app_email';
+												}
+												d[d.length-2].appendChild(d[d.length-1]);d.pop();
+
+												d.push(document.createElement('td'));{
+													d[d.length-1].textContent = e_data['user_app_email'];
+												}
+												d[d.length-2].appendChild(d[d.length-1]);d.pop();
 											}
 											d[d.length-2].appendChild(d[d.length-1]);d.pop();
 										}
+										d[d.length-2].appendChild(d[d.length-1]);d.pop();
 									}
-									d[d.length-1].value = e_data['user_role'];
+									d[d.length-2].appendChild(d[d.length-1]);d.pop();
+
+									d.push(document.createElement('table'));{
+										d.push(document.createElement('tbody'));{
+											d.push(document.createElement('tr'));{
+												d.push(document.createElement('th'));{
+													d[d.length-1].textContent = 'user.role';
+												}
+												d[d.length-2].appendChild(d[d.length-1]);d.pop();
+
+												d.push(document.createElement('td'));{
+													d.push(document.createElement('select'));{
+														for (let j=0; j<data.legend.role.length; j++) {
+															if (j>=3 && (data.legend.role[j].id&1)!==1) {
+																continue;
+															}
+
+															d.push(document.createElement('option'));{
+																d[d.length-1].value = data.legend.role[j].id;
+																d[d.length-1].textContent = `${data.legend.role[j].id} ${data.legend.role[j].description}`;
+															}
+															d[d.length-2].appendChild(d[d.length-1]);d.pop();
+														}
+													}
+													d[d.length-1].value = e_data['user_role'];
+													d[d.length-2].appendChild(d[d.length-1]);d.pop();
+												}
+												d[d.length-2].appendChild(d[d.length-1]);d.pop();
+											}
+											d[d.length-2].appendChild(d[d.length-1]);d.pop();
+
+											d.push(document.createElement('tr'));{
+												d.push(document.createElement('th'));{
+													d[d.length-1].textContent = '工事担任者デジタル1級.role';
+												}
+												d[d.length-2].appendChild(d[d.length-1]);d.pop();
+
+												d.push(document.createElement('td'));{
+													d.push(document.createElement('select'));{
+														for (let j=0; j<data.legend.role.length; j++) {
+															if (j>=3 && (data.legend.role[j].id&1)!==1) {
+																continue;
+															}
+
+															d.push(document.createElement('option'));{
+																d[d.length-1].value = data.legend.role[j].id;
+																d[d.length-1].textContent = `${data.legend.role[j].id} ${data.legend.role[j].description}`;
+															}
+															d[d.length-2].appendChild(d[d.length-1]);d.pop();
+														}
+													}
+													d[d.length-1].value = e_data['installationtechniciandigitalclass1_role'];
+													d[d.length-2].appendChild(d[d.length-1]);d.pop();
+												}
+												d[d.length-2].appendChild(d[d.length-1]);d.pop();
+											}
+											d[d.length-2].appendChild(d[d.length-1]);d.pop();
+										}
+										d[d.length-2].appendChild(d[d.length-1]);d.pop();
+									}
 									d[d.length-2].appendChild(d[d.length-1]);d.pop();
 								}
 								d[d.length-2].appendChild(d[d.length-1]);d.pop();
