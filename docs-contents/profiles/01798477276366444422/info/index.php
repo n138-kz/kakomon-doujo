@@ -126,6 +126,25 @@ if (false) {
 
     echo json_encode($content, JSON_PRETTY_PRINT|JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES);
 } elseif ($_SERVER['REQUEST_METHOD']=='POST') {
+	if (false) {
+	} elseif (explode(';', $_SERVER['CONTENT_TYPE'])[0]==='application/json') {
+		header('Content-Type: application/json; charset=UTF-8');
+		$_POST = file_get_contents('php://input');
+		$_POST = json_decode($_POST, true);
+		$_REQUEST = array_merge($_REQUEST, $_POST);
+		if (json_last_error() !== JSON_ERROR_NONE) {
+			http_response_code(400);
+			$m = json_encode([
+				'status' => http_response_code(),
+				'error' => [
+					'title' => 'Invalid JSON.',
+					'message' => 'Contains invalid JSON format.',
+				],
+			]);
+			error_log($m); die($m);
+		}
+	} elseif (explode(';', $_SERVER['CONTENT_TYPE'])[0]==='multipart/form-data') {}
+    echo json_encode($_POST);
 } else {
     http_response_code(405);
 }
