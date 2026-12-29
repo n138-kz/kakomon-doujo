@@ -214,6 +214,8 @@ class auth extends local {
 				} else {
 					throw new \Exception('[AUTHORIZATION REJECT] The security of your account could not be verified. Please try again after completing Discord email address verification and setting up two-factor authentication (2FA).');
 				}
+				$curl_res['avatar_url'] = "https://cdn.discordapp.com/avatars/{$discord_user['id']}/{$discord_user['avatar']}.png";
+				ksort($curl_res);
 				$api_result[$url][] = $curl_res;
 
 				/* * OAuth --> authz * */
@@ -234,6 +236,25 @@ class auth extends local {
 					}
 					if (isset($curl_res['error']) || isset($curl_res['error_description'])) {
 						throw new \Exception(trim("{$curl_res['error']}: {$curl_res['error_description']}"));
+					}
+					foreach ($curl_res as $curl_res_k => $curl_res_v) {
+						if (is_null($curl_res_v['icon'])) {
+							$curl_res[$curl_res_k]['icon_url'] = null;
+							continue;
+						}
+						$ext = str_starts_with($curl_res_v['icon'], 'a_') ? 'gif' : 'png';
+						$curl_res[$curl_res_k]['icon_url'] = "https://cdn.discordapp.com/icons/{$curl_res_v['id']}/{$curl_res_v['icon']}.{$ext}";
+					}
+					foreach ($curl_res as $curl_res_k => $curl_res_v) {
+						if (is_null($curl_res_v['banner'])) {
+							$curl_res[$curl_res_k]['banner_url'] = null;
+							continue;
+						}
+						$ext = str_starts_with($curl_res_v['banner'], 'a_') ? 'gif' : 'png';
+						$curl_res[$curl_res_k]['banner_url'] = "https://cdn.discordapp.com/banners/{$curl_res_v['id']}/{$curl_res_v['banner']}.{$ext}";
+					}
+					foreach ($curl_res as $curl_res_k => $curl_res_v) {
+						ksort($curl_res[$curl_res_k]);
 					}
 					$api_result[$url][] = $curl_res;
 				}
@@ -380,7 +401,7 @@ class auth extends local {
 			try {
 				$session_user = [];
 				for ($i=0;$i<2;$i++) {
-					$sql = "SELECT id,rawjson FROM app_user WHERE rawjson->>'id' = ?";
+					$sql = "SELECT id,rawjson FROM vw_app_user_connections_discord WHERE rawjson->>'id' = ?";
 					if (!$this->conn_database->inTransaction()) { $this->conn_database->beginTransaction(); }
 					$stm = $this->conn_database->prepare($sql);
 					$res = $stm->execute([$discord_user['id']]);
@@ -400,14 +421,35 @@ class auth extends local {
 						]);
 						if ($this->conn_database->inTransaction()) { $this->conn_database->commit(); }
 					} else {
-						$sql = 'INSERT INTO app_user (rawjson) VALUES (?)';
-						if (!$this->conn_database->inTransaction()) { $this->conn_database->beginTransaction(); }
-						$stm = $this->conn_database->prepare($sql);
-						$res = $stm->execute([json_encode($discord_user)]);
-						if ($this->conn_database->inTransaction()) { $this->conn_database->commit(); }
+						if (!$this->conn_database->inTransaction()) {
+							$this->conn_database->beginTransaction();
+
+							$sql = "INSERT INTO app_user (role) VALUES (0) RETURNING id;";
+							$stm = $this->conn_database->prepare($sql);
+							$res = $stm->execute();
+							$res = $stm->fetch(\PDO::FETCH_ASSOC);
+							$newuser_id = $res['id'];
+							if (is_null($newuser_id)) {
+								if ($this->conn_database->inTransaction()) { $this->conn_database->rollback(); }
+								throw new \Exception('Unable get id');
+							}
+
+							$sql = 'INSERT INTO app_user_connections_discord (id, rawjson) VALUES (?, ?)';
+							$stm = $this->conn_database->prepare($sql);
+							$res = $stm->execute([
+								$newuser_id,
+								json_encode($discord_user),
+							]);
+
+							if ($this->conn_database->inTransaction()) { $this->conn_database->commit(); }
+						}
 					}
 				}
 
+				if (!(isset($session_user) && isset($session_user['id']))) {
+					if ($this->conn_database->inTransaction()) { $this->conn_database->rollback(); }
+					throw new \Exception('Unable get id');
+				}
 				if (!$this->conn_database->inTransaction()) { $this->conn_database->beginTransaction(); }
 				$sql = 'INSERT INTO app_authn_session (userid, ip_address, user_agent, expires_in, payload) VALUES (?,?,?,?,?)';
 				$stm = $this->conn_database->prepare($sql);
@@ -456,6 +498,23 @@ class auth extends local {
 				if ($this->conn_database->inTransaction()) { $this->conn_database->rollback(); }
 				error_log('Error has occured on '.$e->getFile().'#'.$e->getLine().': '.$e->getMessage());
 				error_log('[Stack trace]'.PHP_EOL.$e->getTraceAsString());
+
+				http_response_code(500);
+				echo json_encode([
+					'status' => http_response_code(),
+					'message' => 'Error has occured.',
+				], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+				exit;
+			} catch (\Throwable $e) {
+				error_log('Error has occured on '.$e->getFile().'#'.$e->getLine().': '.$e->getMessage());
+				error_log('[Stack trace]'.PHP_EOL.$e->getTraceAsString());
+
+				http_response_code(500);
+				echo json_encode([
+					'status' => http_response_code(),
+					'message' => 'Error has occured.',
+				], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+				exit;
 			}
 
 			$discord_push_item['embeds'][0]['description'] .= "Internal userid: `{$_SESSION['uid']}`".PHP_EOL;

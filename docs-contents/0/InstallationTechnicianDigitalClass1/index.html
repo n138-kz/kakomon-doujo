@@ -3,7 +3,7 @@
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 	<base target="_blank">
-	<title>n138-kz.github.io</title>
+	<title>工事担任者試験 デジタル1級 | n138-kz.github.io</title>
 	<link rel="stylesheet" type="text/css" href="../../@lib/master.css" />
 	<style>
 		html {
@@ -93,6 +93,10 @@
 				console.log(req.status, req.statusText);
 				if (req.status === 401) {
 					location.replace('../../auth/');
+					return;
+				} else if (req.status === 403) {
+					location.replace('../');
+					return;
 				} else if (req.status >= 500) {
 					document.getElementById('mondai').textContent='';
 					let d = [];

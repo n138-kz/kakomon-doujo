@@ -23,12 +23,23 @@ if ($proc->clientIsInternal($proc->clientinf_get()['REMOTE_ADDR'])) {
 		exit();
 	}
 }
-echo '<!DOCTYPE html><html lang="ja"><head>';
+$htmlentity_params = [
+	'meta' => [
+		'refresh' => [
+			'time_remain' => 0,
+			'redirect_to' => './auth/',
+		],
+	],
+];
 if ($proc->clientIsInternal($proc->clientinf_get()['REMOTE_ADDR'])) {
-	echo '<meta http-equiv="refresh" content="3;./auth/">';
-} else {
-	echo '<meta http-equiv="refresh" content="0;./auth/">';
+	$htmlentity_params['meta']['refresh']['time_remain'] = 3;
 }
+if (!isset($_SERVER['HTTP_X_FORWARDED_FOR'])) {
+	$htmlentity_params['meta']['refresh']['redirect_to'] = 'https://appwww1.n138.jp/'.$htmlentity_params['meta']['refresh']['redirect_to'];
+}
+
+echo '<!DOCTYPE html><html lang="ja"><head>';
+echo "<meta http-equiv=\"refresh\" content=\"{$htmlentity_params['meta']['refresh']['time_remain']};{$htmlentity_params['meta']['refresh']['redirect_to']}\">";
 echo '<style>p{font-size: xx-large;}</style>';
 echo '<script>';
 echo 'window.addEventListener(`DOMContentLoaded`, ()=>{';

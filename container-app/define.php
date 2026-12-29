@@ -373,6 +373,27 @@ class local {
 	}
 }
 
+class resource_user extends local {
+	private $conn_database = null;
+	public function __construct () {
+		parent::init();
+		$this->config = parent::config('get');
+		$this->conn_database = parent::connectDB($this->config['internal']['database']);
+	}
+	public function execSQL ($sql, $args=[]) {
+		try {
+			$stm = $this->conn_database->prepare($sql);
+			$stm->execute($args);
+			$res = $stm->fetchAll(\PDO::FETCH_ASSOC);
+			return $res;
+		} catch (\PDOException $e) {
+			if ($this->conn_database->inTransaction()) { $this->conn_database->rollback(); }
+			error_log('Error has occured on '.$e->getFile().'#'.$e->getLine());
+			error_log('[Stack trace]'.PHP_EOL.'[0] '.$e->getMessage().PHP_EOL.'[1] '.$e->getTraceAsString());
+		}
+	}
+}
+
 class simple_resource extends local {
 	private $conn_database = null;
 	public function __construct () {
@@ -650,7 +671,7 @@ class exapi {
 			return [ 'bogon' => true, 'ip' => $ipaddress, 'resolver' => 'local php:'.phpversion() ];
 		}
 
-		$sql = 'SELECT rawjson FROM ipinfo_history WHERE ip=?';
+		$sql = "SELECT rawjson FROM ipinfo_history WHERE updated_at > CURRENT_TIMESTAMP - INTERVAL '1 week' AND ip=?";
 		try {
 			$this->conn_database->beginTransaction();
 			$stm = $this->conn_database->prepare($sql);
@@ -658,8 +679,9 @@ class exapi {
 			$this->conn_database->commit();
 			$cache = $stm->rowCount();
 			if ($cache>0) {
-				$res_fetched = $stm->fetch();
-				$res_fetched = json_decode($res_fetched[0], true);
+				$res_fetched = $stm->fetch(\PDO::FETCH_ASSOC);
+				$res_fetched['rawjson'] = json_decode($res_fetched['rawjson'], true);
+				$res_fetched = $res_fetched['rawjson'];
 			}
 		} catch (\PDOException $e) {
 			$this->conn_database->rollback();
@@ -669,6 +691,21 @@ class exapi {
 		}
 
 		if ($cache==0) {
+			$url = "https://ipinfo.io/{$ipaddress}/json";
+
+			$res = file_get_contents($url, false, $context);
+			error_log("{$url}: fetched size: ".strlen($res)." bytes");
+			$res = $res ? json_decode($res, true) : null;
+			$res = isset($res['ip']) ? $res : null;
+
+			if (is_null($res)) {
+				error_log('#'.__LINE__.' '.var_export($res, true));
+				return null;
+			}
+			$res_fetched = [];
+			$res_fetched = array_merge($res_fetched, $res);
+			error_log('#'.__LINE__.' '.var_export($res, true));
+
 			$url = "https://api.ipinfo.io/lite/{$ipaddress}";
 
 			if (!isset($this->config['external']['ipinfo']['scheme'])||!isset($this->config['external']['ipinfo']['token'])) {
@@ -700,14 +737,26 @@ class exapi {
 				error_log('#'.__LINE__.' '.var_export($res, true));
 				return null;
 			}
-			$res_fetched = $res;
+			$res_fetched = array_merge($res_fetched, $res);
 			error_log('#'.__LINE__.' '.var_export($res, true));
 
 			try {
-				$sql = 'INSERT INTO ipinfo_history(ip,rawjson) VALUES (?,?)';
 				$this->conn_database->beginTransaction();
-				$stm = $this->conn_database->prepare($sql);
-				$res = $stm->execute([$ipaddress, json_encode($res)]);
+				{
+					$sql = 'SELECT ip FROM ipinfo_history WHERE ip = ?;';
+					$stm = $this->conn_database->prepare($sql);
+					$res = $stm->execute([$ipaddress]);
+
+					if ($stm->rowCount()>0) {
+						$sql = 'UPDATE ipinfo_history SET rawjson=? WHERE ip=?';
+						$stm = $this->conn_database->prepare($sql);
+						$res = $stm->execute([json_encode($res_fetched), $ipaddress]);
+					} else {
+						$sql = 'INSERT INTO ipinfo_history(ip,rawjson) VALUES (?,?)';
+						$stm = $this->conn_database->prepare($sql);
+						$res = $stm->execute([$ipaddress, json_encode($res_fetched)]);
+					}
+				}
 				$this->conn_database->commit();
 			} catch (\PDOException $e) {
 				$this->conn_database->rollback();

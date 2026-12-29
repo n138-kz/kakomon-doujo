@@ -20,53 +20,37 @@
 	</style>
 	<script src="../@lib/define.js"></script>
 	<script>
-		window.addEventListener('DOMContentLoaded', async ()=>{
-			Array.from(document.querySelectorAll('meta[http-equiv="refresh"]')).map((e)=>{
-				e.content = `${e.content.split(';')[0]};${location.href.split('?')[0]}`;
+		const getData = async () => {
+			let url = './index/';
+			let options = {};
+			let req = await fetch(url, {
+				method: 'GET',
+				headers: {
+					'Accept': 'application/json',
+					'Content-Type': 'application/json',
+				},
 			});
-		});
-		window.addEventListener('DOMContentLoaded', async ()=>{
-			Array.from(document.querySelectorAll('img[src^="https://api.qrserver.com/v1/create-qr-code/"]')).map((e)=>{
-				e.src = e.src.split('?')[0];
-				e.src += `?data=${location.href.split('?')[0]}`;
-				e.alt = `QR code: ${location.href.split('?')[0]}`;
-				e.title = `QR code: ${location.href.split('?')[0]}`;
-			});
-		});
-		window.addEventListener('DOMContentLoaded', async ()=>{
-			let catalog = [];
-			let userPermmision = [];
-			{
-				let url = './index/';
-				let options = {};
-				let req = await fetch(url, {
-					method: 'GET',
-					headers: {
-						'Accept': 'application/json',
-						'Content-Type': 'application/json',
-					},
-				});
-				console.log(req.status, req.statusText);
-				if (false) {
-				} else if (req.status === 401) {
-					location.replace('../auth/');
+			console.debug(req.status, req.statusText);
+			if (false) {
+			} else if (req.status === 401) {
+				location.replace('../auth/');
+				return;
+			} else if (req.status === 403) {
+				location.replace('../profiles/');
+				return;
+			} else {
+				let res = await req.text();
+				if (res.length===0) {
+					console.warn(req.status, req.statusText, res);
 					return;
-				} else if (req.status === 403) {
-					location.replace('../profiles/');
-					return;
-				} else {
-					let res = await req.text();
-					if (res.length===0) {
-						console.warn(req.status, req.statusText, res);
-						return;
-					}
-					let bin = JSON.parse(res);
-					console.debug(bin);
-					catalog = bin['data'];
-					userPermmision = bin['user'];
 				}
+				let bin = JSON.parse(res);
+				console.debug('getData', bin);
+				catalog = bin['data'];
+				userPermission = bin['user'];
 			}
-
+		}
+		const buildPage = () => {
 			document.querySelector('div.container').textContent = '';
 			const d=[];
 			for (let i=0;i<catalog.length;i++) {
@@ -150,17 +134,19 @@
 										}
 										d[d.length-2].appendChild(d[d.length-1]); d.pop();
 
-										d.push(document.createElement('input')); {
-											d[d.length-1].type = 'button';
-											d[d.length-1].value = '問題管理';
-											d[d.length-1].dataset.href = `./${catalog[i]['id']}/0/`;
-											d[d.length-1].dataset.name = 'manage';
-											d[d.length-1].style.marginLeft = '5px';
-											d[d.length-1].addEventListener('click', (e)=>{
-												location.replace(`${e.target.dataset.href.split('?')[0]}?limit=${e.target.parentElement.parentElement.parentElement.querySelector('input[type="number"]').value}`);
-											});
+										if ((userPermission[catalog[i].id].user & userPermission[catalog[i].id].role_descr.find(e => e.description === 'UPDATE').id) !== 0) {
+											d.push(document.createElement('input')); {
+												d[d.length-1].type = 'button';
+												d[d.length-1].value = '問題管理';
+												d[d.length-1].dataset.href = `./${catalog[i]['id']}/0/`;
+												d[d.length-1].dataset.name = 'manage';
+												d[d.length-1].style.marginLeft = '5px';
+												d[d.length-1].addEventListener('click', (e)=>{
+													location.replace(`${e.target.dataset.href.split('?')[0]}?limit=${e.target.parentElement.parentElement.parentElement.querySelector('input[type="number"]').value}`);
+												});
+											}
+											d[d.length-2].appendChild(d[d.length-1]); d.pop();
 										}
-										d[d.length-2].appendChild(d[d.length-1]); d.pop();
 									}
 									d[d.length-2].appendChild(d[d.length-1]); d.pop();
 								}
@@ -173,25 +159,24 @@
 				}
 				document.querySelector('div.container').appendChild(d[d.length-1]); d.pop();
 			}
-		});
-		window.addEventListener('DOMContentLoaded', async ()=>{
-			// 履歴に現在の状態を追加する
-			history.pushState(null, null, window.location.href);
-
-			// 「戻る」ボタンが押されたときのイベントを検知する
-			window.addEventListener('popstate', () => {
-				// 強制的に指定のURLへリダイレクト（履歴を上書き）
-				location.replace('./');
-			});
+		}
+		document.addEventListener('DOMContentLoaded', async ()=>{
+			let catalog = [];
+			let userPermission = [];
+			await getData();
+			await buildPage();
+			setInterval(async ()=>{
+				await getData();
+				await buildPage();
+			}, 30*10**3);
 		});
 	</script>
 </head>
 <body>
-	<h1><a href="https://n138-kz.github.io">n138.jp</a></h1>
 	<div class="container"></div>
 	<div class="container">
 		<div>
-			<p><a target="_self" href="../auth/" target="_self">サインイン / サインアップ</a></p>
+			<p><a target="_self" href="../auth/">サインイン / サインアップ</a></p>
 			<p><a target="_self" href="../profiles/">プロファイル</a></p>
 		</div>
 	</div>

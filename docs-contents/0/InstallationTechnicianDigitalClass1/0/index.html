@@ -3,7 +3,7 @@
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 	<base target="_blank">
-	<title>n138-kz.github.io</title>
+	<title>編集 工事担任者試験 デジタル1級 | n138-kz.github.io</title>
 	<link rel="stylesheet" type="text/css" href="../../../@lib/master.css" />
 	<style>
 		.container {
@@ -84,6 +84,7 @@
 				}
 			}, 30000);
 		});
+		let mondais_fetched = [];
 		window.addEventListener('DOMContentLoaded', async ()=>{
 			let category = [];
 			let summary = [];
@@ -141,13 +142,27 @@
 					console.warn(`\${array}.length: ${bin.length}`);
 					return;
 				}
-				console.log(bin);
+				console.log('mondais', bin);
+				mondais_fetched = JSON.parse(JSON.stringify(bin));
 			}
 
 			const buildPage_20261106a = async (index=0) => {
 				if (document.querySelectorAll('body>div.container').length > 1) { return; }
 				document.querySelector('body>div.container').textContent='';
 				console.log('buildPage_20261106a', index);
+
+				document.querySelector('body>div.container')?.addEventListener('click', (e) => {
+					/* whitelist tagname */
+					if (e.target.matches('div, th, td')) {
+						if (false) {
+							toggleFullscreen(document.documentElement);
+						}
+					} else if (e.target !== e.currentTarget) {
+						console.debug(e.target !== e.currentTarget, e.target, e.target.tagName.toLowerCase(), e.currentTarget);
+						return;
+					}
+				});
+
 				const d = [];
 
 				const d_category = [];
@@ -395,11 +410,17 @@
 										});
 										d[d.length-1].addEventListener('blur', async (e)=>{
 											const el = e.target;
-											if (el.value.length > 0) {
-												el.value = el.value.replace(/\t/g, '').trim();
-												el.value = el.value.replaceAll("\u2022", "\u30FB").trim();
-												el.value = el.value.replaceAll("\u30FB ", "\u30FB").trim();
-											}
+											if (el.value.length == 0) { return; }
+
+											el.value = el.value
+												.replace(/\t/g, '')
+												.replaceAll('\u2022', '\u30FB')
+												.replaceAll('\u30FB ', '\u30FB')
+												.split(/\r\n|\r|\n/)           // 1. 改行コードで行ごとの配列に分割
+												.map(line => line.trim())      // 2. 各行の前後の空白を削除
+												.join('\n')                    // 3. 改行で再結合
+												.replace(/\n{3,}/g, '\n\n')    // 4. 3つ以上連続する改行を2つ（空行1行）に統一
+												.trim();                       // 5. 全体の先頭・末尾の空白や改行を削除
 										});
 									}
 									d[d.length-2].appendChild(d[d.length-1]); d.pop();
@@ -411,7 +432,7 @@
 													d[d.length-1].style.width = '100px';
 													d[d.length-1].style.height = '100px';
 													d[d.length-1].alt = '';
-													d[d.length-1].src = mondais[index]['mondai']['mondai']['image'][i];
+													d[d.length-1].src = mondais[index]['mondai']['mondai']['image'][i]?.url ?? mondais[index]['mondai']['mondai']['image'][i] ?? '';
 													d[d.length-1].dataset.id = i;
 													d[d.length-1].addEventListener('error', (e)=>{
 														e.target.src='';
@@ -425,7 +446,7 @@
 												d.push(document.createElement('input')); {
 													d[d.length-1].style.width = '50%';
 													d[d.length-1].dataset.colname = 'mondai_image';
-													d[d.length-1].value = mondais[index]['mondai']['mondai']['image'][i];
+													d[d.length-1].value = mondais[index]['mondai']['mondai']['image'][i]?.url ?? mondais[index]['mondai']['mondai']['image'][i] ?? '';
 													d[d.length-1].addEventListener('change', (e)=>{
 														e.target.parentNode.querySelector('img').src=e.target.value;
 													});
@@ -725,11 +746,16 @@
 										d[d.length-1].addEventListener('blur', async (e)=>{
 											const el = e.target;
 											if (el.value.length == 0) { return; }
-											el.value = el.value.replace(/\t/g, '').trim();
-											el.value = el.value.replaceAll("\u2022", "\u30FB").trim();
-											el.value = el.value.replaceAll("\u30FB ", "\u30FB").trim();
-											el.value = el.value.replace(/(\r\n|\r|\n){3,}/g, '\n\n').trim();
-											console.log(el.value);
+
+											el.value = el.value
+												.replace(/\t/g, '')
+												.replaceAll('\u2022', '\u30FB')
+												.replaceAll('\u30FB ', '\u30FB')
+												.split(/\r\n|\r|\n/)           // 1. 改行コードで行ごとの配列に分割
+												.map(line => line.trim())      // 2. 各行の前後の空白を削除
+												.join('\n')                    // 3. 改行で再結合
+												.replace(/\n{3,}/g, '\n\n')    // 4. 3つ以上連続する改行を2つ（空行1行）に統一
+												.trim();                       // 5. 全体の先頭・末尾の空白や改行を削除
 										});
 									}
 									d[d.length-2].appendChild(d[d.length-1]); d.pop();
@@ -789,20 +815,22 @@
 										d[d.length-1].style.textAlign = 'center';
 										d[d.length-1].style.marginRight = '10px';
 										d[d.length-1].type = 'button';
-										d[d.length-1].value = 'GoogleAIモード';
+										d[d.length-1].value = '出典表記削除';
 										d[d.length-1].addEventListener('click', (e)=>{
 											const el = e.target.parentNode.querySelector('textarea');
 											if (el.value.length==0) {
-												e.target.parentNode.querySelector('input[data-action="copytext"]').dispatchEvent(new Event('click'));
+												return;
 											}
 
-											let elv = el.value.split('-----');
-											for (let i=0;i<3;i++) { elv.push(''); }
-											el.value = elv[0];
-											let url = `https://www.google.com/search?udm=50&q=${encodeURIComponent('解説\nmarkdown消して、プレーンテキストだけにして\n'+elv[1].replace(/\n/, '%20').trim())}`;
-											console.log(url);
-											window.open(url, '_', 'width=600,height=400');
+											el.value = el.value.replace(/\[[0-9]{1,3}\]/g, '');
 										});
+									}
+									d[d.length-2].appendChild(d[d.length-1]); d.pop();
+
+									d.push(document.createElement('a')); {
+										d[d.length-1].textContent = 'Gemini Notebook';
+										d[d.length-1].href = 'https://notebook.google.com/';
+										d[d.length-1].setAttribute('onclick', `window.open(this.href, 'notebook', 'noopener,noreferrer,width=540,height=300');return false;`);
 									}
 									d[d.length-2].appendChild(d[d.length-1]); d.pop();
 
@@ -813,7 +841,7 @@
 													d[d.length-1].style.width = '100px';
 													d[d.length-1].style.height = '100px';
 													d[d.length-1].alt = '';
-													d[d.length-1].src = mondais[index]['mondai']['kaisetsu']['image'][i];
+													d[d.length-1].src = mondais[index]['mondai']['kaisetsu']['image'][i]?.url ?? mondais[index]['mondai']['kaisetsu']['image'][i] ?? '';
 													d[d.length-1].dataset.id = i;
 													d[d.length-1].addEventListener('error', (e)=>{
 														e.target.src='';
@@ -827,7 +855,7 @@
 												d.push(document.createElement('input')); {
 													d[d.length-1].style.width = '50%';
 													d[d.length-1].dataset.colname = 'kaisetsu_image';
-													d[d.length-1].value = mondais[index]['mondai']['kaisetsu']['image'][i];
+													d[d.length-1].value = mondais[index]['mondai']['kaisetsu']['image'][i]?.url ?? mondais[index]['mondai']['kaisetsu']['image'][i] ?? '';
 													d[d.length-1].addEventListener('change', (e)=>{
 														e.target.parentNode.querySelector('img').src=e.target.value;
 													});
@@ -1049,6 +1077,12 @@
 							});
 						}
 						d[d.length-2].appendChild(d[d.length-1]); d.pop();
+						window.addEventListener('keydown', (ev)=>{
+							if (ev.key.toLowerCase() == 'Escape'.toLowerCase()) {
+								ev.preventDefault();
+								document.getElementById('imageUpload').querySelector('span').dispatchEvent(new Event('click'));
+							}
+						});
 					}
 					d[d.length-2].appendChild(d[d.length-1]); d.pop();
 
@@ -1096,7 +1130,7 @@
 							d[d.length-1].value = 'アップロード';
 							d[d.length-1].disabled = true;
 							d[d.length-1].addEventListener('click', async (e)=>{
-								console.log(d_fileupload); // Return to
+								console.log('ReturnTo', d_fileupload); // Return to
 								const btn = e.target;
 								const modal = btn.parentNode.parentNode;
 								const file = modal.querySelector('input[type="file"]').files[0];
@@ -1110,7 +1144,7 @@
 
 								const formData = new FormData();
 								formData.append('image', file);
-								console.log([...formData.entries()]);
+								console.log('formData', [...formData.entries()]);
 
 								let processTimer = null;
 								const clearProcessTimer = () => {
@@ -1173,6 +1207,23 @@
 									} else if (req.status === 401) {
 										location.replace('../../../auth/');
 										return;
+									} else if (req.status === 413) {
+										let resText = req.text;
+										console.error(resText);
+										let resData = null;
+										resData = {status: req.status, error: {title: req.statusText, message: `${req.status} ${req.statusText}`}};
+										console.error(resData);
+
+										let errMesg = [];
+										errMesg.push(document.createElement('p')); {
+											errMesg[errMesg.length-1].classList.add('errMesg');
+											errMesg[errMesg.length-1].textContent = resData['error']['message'];
+										}
+										modal.appendChild(errMesg[errMesg.length-1]); errMesg.pop();
+										modal.querySelector('img').src = '';
+										modal.querySelector('img').style.display = 'none';
+										modal.querySelector('input[type="file"]').value = '';
+										return;
 									} else if (req.status >= 400) {
 										let resText = req.text;
 										console.error(resText);
@@ -1180,7 +1231,7 @@
 										if (resText.length > 0) {
 											resData = JSON.parse(resText);
 										} else {
-											resData = {error: {title: `${req.status} ${req.statusText}`, message: `${req.status} ${req.statusText}`}};
+											resData = {status: req.status, error: {title: `${req.statusText}`, message: `${req.status} ${req.statusText}`}};
 										}
 										console.error(resData);
 
@@ -1212,9 +1263,13 @@
 										d_fileupload.parentNode.querySelector('input[data-colname$="_image"]').dispatchEvent(new Event('change'));
 										modal.style.display = 'none';
 									} else if ((resData['data']['content-type'] ?? '').startsWith('application/zip')) {
+										let fname = file.name;
+										fname = fname.split('.');
+										fname.pop();
+										fname = fname.join('.');
 										const link = document.createElement('a');
 										link.href = resData['data']['url'];
-										link.download = `${resData['data']['url'].split('/').pop().split('.').shift()}.zip`;
+										link.download = `${fname}.zip`;
 										document.body.appendChild(link);
 										link.click();
 										document.body.removeChild(link);
@@ -1257,6 +1312,110 @@
 					}
 					d[d.length-2].appendChild(d[d.length-1]); d.pop();
 				}
+				document.querySelector('body>div.container').appendChild(d[d.length-1]);
+
+				d.push(document.createElement('div')); {
+					d[d.length-1].dataset.nameJa = '関係法令';
+					d[d.length-1].dataset.nameEn = 'Relevant laws and regulations';
+					const relevant_laws_and_regulations_f = async () => {
+						const req = await fetch('../library/relevant_laws_and_regulations.json');
+						const res = await req.json();
+						console.log('async/await req', req, req.status, req.statusText);
+						console.log('async/await res', res);
+						return res;
+					}
+					const relevant_laws_and_regulations = await relevant_laws_and_regulations_f();
+					console.log('relevant_laws_and_regulations', relevant_laws_and_regulations);
+
+					d.push(document.createElement('table')); {
+						d[d.length-1].style.backgroundColor = 'aliceblue';
+						d[d.length-1].style.border = '1px solid #333';
+						d.push(document.createElement('thead')); {
+							d.push(document.createElement('tr')); {
+								d.push(document.createElement('th')); {
+									d[d.length-1].style.textAlign = 'center';
+									d[d.length-1].style.fontWeight = 'unset';
+									d[d.length-1].style.border = '1px solid #333';
+									d[d.length-1].textContent = '関係法令';
+								}
+								d[d.length-2].appendChild(d[d.length-1]); d.pop();
+							}
+							d[d.length-2].appendChild(d[d.length-1]); d.pop();
+						}
+						d[d.length-2].appendChild(d[d.length-1]); d.pop();
+
+						d.push(document.createElement('tbody')); {
+							for (let i=0; i<relevant_laws_and_regulations.length; i++) {
+								d.push(document.createElement('tr')); {
+									d.push(document.createElement('td')); {
+										d[d.length-1].style.textAlign = 'left';
+										d[d.length-1].style.fontWeight = 'unset';
+										d[d.length-1].style.border = '1px solid #333';
+										d.push(document.createElement('a')); {
+											d[d.length-1].classList.add('copy-with-url');
+											d[d.length-1].href = relevant_laws_and_regulations[i].url.replace(/\/+$/, '');
+											d[d.length-1].textContent = relevant_laws_and_regulations[i].name;
+										}
+										d[d.length-2].appendChild(d[d.length-1]); d.pop();
+									}
+									d[d.length-2].appendChild(d[d.length-1]); d.pop();
+								}
+								d[d.length-2].appendChild(d[d.length-1]); d.pop();
+							}
+						}
+						d[d.length-2].appendChild(d[d.length-1]); d.pop();
+					}
+
+					// コピー時の処理（このdiv内のリンクが選択されたときだけURLを付与）
+					d[d.length-1].addEventListener('copy', (event) => {
+						const selection = window.getSelection();
+						if (!selection.rangeCount) return;
+
+						const range = selection.getRangeAt(0);
+						const fragment = range.cloneContents();
+						const links = fragment.querySelectorAll('a.copy-with-url');
+
+						if (links.length > 0) {
+							// 選択範囲内の <a> タグ自体を「名前: URL」のテキストに書き換える
+							links.forEach(a => {
+								a.replaceWith(document.createTextNode(`${a.textContent}: ${a.href}`));
+							});
+
+							// tableの行や見出しが連結されないよう、ブロック要素・行末に改行を入れる
+							const blocks = fragment.querySelectorAll('tr, p, div, br');
+							blocks.forEach(el => {
+								el.after(document.createTextNode('\n'));
+							});
+
+							// 余計な連続改行や先頭・末尾の空白を整える
+							const text = fragment.textContent
+								.split('\n')
+								.map(line => line.trim())
+								.filter(line => line.length > 0)
+								.join('\n');
+
+							event.clipboardData.setData('text/plain', text);
+							event.preventDefault();
+							return;
+						}
+
+						// リンク単体（またはその一部）のみが選択された場合
+						const parent = range.commonAncestorContainer.nodeType === Node.TEXT_NODE
+							? range.commonAncestorContainer.parentElement
+							: range.commonAncestorContainer;
+						const targetAnchor = parent.closest('a.copy-with-url');
+
+						if (targetAnchor) {
+							const text = `${selection.toString()}: ${targetAnchor.href}`;
+							event.clipboardData.setData('text/plain', text);
+							event.preventDefault();
+						}
+					});
+					d[d.length-2].appendChild(d[d.length-1]); d.pop();
+				}
+				document.querySelector('body>div.container').appendChild(d[d.length-1]);
+
+				d.push(document.createElement('hr')); {}
 				document.querySelector('body>div.container').appendChild(d[d.length-1]);
 
 				d.push(document.createElement('div')); {
@@ -1331,7 +1490,7 @@
 										d[d.length-1].style.borderColor = '#333';
 										d[d.length-1].style.borderStyle = 'solid'
 										d[d.length-1].style.borderWidth = '1px';
-										d[d.length-1].textContent = 'open-id';
+										d[d.length-1].textContent = '過去出題年月';
 									}
 									d[d.length-2].appendChild(d[d.length-1]); d.pop();
 									d.push(document.createElement('th')); {
@@ -1368,7 +1527,7 @@
 											d[d.length-1].style.borderWidth = '1px';
 											d.push(document.createElement('small')); {
 												d.push(document.createElement('a')); {
-													d[d.length-1].href = `./?byid=${mondais_recent[i]['id']}`;
+													d[d.length-1].href = `./?index=${mondais_fetched.findIndex(e => e.id === mondais_recent[i]['id'])}`;
 													d[d.length-1].target = '_self';
 													d.push(document.createTextNode(mondais_recent[i]['id'])); {}
 													d[d.length-2].appendChild(d[d.length-1]); d.pop();
@@ -1383,12 +1542,7 @@
 											d[d.length-1].style.borderStyle = 'solid'
 											d[d.length-1].style.borderWidth = '1px';
 											d.push(document.createElement('small')); {
-												d.push(document.createElement('a')); {
-													d[d.length-1].href = `./?byid=${mondais_recent[i]['openid']}`;
-													d[d.length-1].target = '_self';
-													d.push(document.createTextNode(mondais_recent[i]['openid'])); {}
-													d[d.length-2].appendChild(d[d.length-1]); d.pop();
-												}
+												d.push(document.createTextNode(mondais_fetched.find(e => e.id === mondais_recent[i]['id']).mondai.kakosyutsudai)); {}
 												d[d.length-2].appendChild(d[d.length-1]); d.pop();
 											}
 											d[d.length-2].appendChild(d[d.length-1]); d.pop();
@@ -1487,10 +1641,13 @@
 							for (let i=0;i<mondais.length;i++) {
 								d.push(document.createElement('tr')); {
 									d.push(document.createElement('td')); {
-										d.push(document.createElement('a')); {
-											d[d.length-1].href = `./?index=${i}`;
-											d[d.length-1].target = '_self';
-											d.push(document.createTextNode(mondais[i]['openid'])); {}
+										d.push(document.createElement('small')); {
+											d.push(document.createElement('a')); {
+												d[d.length-1].href = `./?index=${i}`;
+												d[d.length-1].target = '_self';
+												d.push(document.createTextNode(mondais[i]['id'])); {}
+												d[d.length-2].appendChild(d[d.length-1]); d.pop();
+											}
 											d[d.length-2].appendChild(d[d.length-1]); d.pop();
 										}
 										d[d.length-2].appendChild(d[d.length-1]); d.pop();
@@ -1502,7 +1659,18 @@
 									d[d.length-2].appendChild(d[d.length-1]); d.pop();
 
 									d.push(document.createElement('td')); {
-										d[d.length-1].textContent = mondais[i]['mondai']['mondai']['text'];
+										d.push(document.createElement('small')); {
+											d[d.length-1].textContent = mondais[i]['mondai']['kakosyutsudai'];
+										}
+										d[d.length-2].appendChild(d[d.length-1]); d.pop();
+
+										d.push(document.createElement('br')); {}
+										d[d.length-2].appendChild(d[d.length-1]); d.pop();
+
+										d.push(document.createElement('small')); {
+											d[d.length-1].textContent = mondais[i]['mondai']['mondai']['text'];
+										}
+										d[d.length-2].appendChild(d[d.length-1]); d.pop();
 									}
 									d[d.length-2].appendChild(d[d.length-1]); d.pop();
 
@@ -1546,17 +1714,21 @@
 				if (itemIsUnique(document.querySelectorAll('select[data-colname="category"]'))&&Number.isInteger(Number(document.querySelector('select[data-colname="category"]').value))) {
 					mondais[index]['mondai']['category'] = 1*document.querySelector('select[data-colname="category"]').value
 				}
-				if (itemIsUnique(document.querySelectorAll('select[data-colname="kakosyutsudai"]'))) {
+				if (itemIsUnique(document.querySelectorAll('input[data-colname="kakosyutsudai"]'))) {
 					mondais[index]['mondai']['kakosyutsudai'] = document.querySelector('input[data-colname="kakosyutsudai"]').value;
 				}
-				if (itemIsUnique(document.querySelectorAll('select[data-colname="mondai_text"]'))) {
+				if (itemIsUnique(document.querySelectorAll('textarea[data-colname="mondai_text"]'))) {
 					mondais[index]['mondai']['mondai']['text'] = document.querySelector('textarea[data-colname="mondai_text"]').value;
 				}
-				mondais[index]['mondai']['mondai']['image'] = Array.from(document.querySelectorAll('input[data-colname="mondai_image"]'), el=>el.value).filter(val => val !== '');
-				if (itemIsUnique(document.querySelectorAll('select[data-colname="kaisetsu_text"]'))) {
+				mondais[index]['mondai']['mondai']['image'] = Array.from(document.querySelectorAll('input[data-colname="mondai_image"]'), el => el.value.trim())
+					.filter(val => val !== '')
+					.map(val => ({ url: val }));
+				if (itemIsUnique(document.querySelectorAll('textarea[data-colname="kaisetsu_text"]'))) {
 					mondais[index]['mondai']['kaisetsu']['text'] = document.querySelector('textarea[data-colname="kaisetsu_text"]').value;
 				}
-				mondais[index]['mondai']['kaisetsu']['image'] = Array.from(document.querySelectorAll('input[data-colname="kaisetsu_image"]'), el=>el.value).filter(val => val !== '');
+				mondais[index]['mondai']['kaisetsu']['image'] = Array.from(document.querySelectorAll('input[data-colname="kaisetsu_image"]'), el => el.value.trim())
+					.filter(val => val !== '')
+					.map(val => ({ url: val }));
 				for (let i=0;i<document.querySelectorAll('input[data-colname="sentakushi_text"]').length;i++) {
 					mondais[index]['mondai']['sentakushi'][i] = mondais[index]['mondai']['sentakushi'][i] ?? [];
 					mondais[index]['mondai']['sentakushi'][i]['text'] = document.querySelectorAll('input[data-colname="sentakushi_text"]')[i].value;
@@ -1636,7 +1808,6 @@
     </script>
 </head>
 <body>
-	<h1><a href="https://n138-kz.github.io">n138.jp</a></h1>
-	<div class="container"><a href="../../">../../</a></div>
+	<div class="container"><a href="../../" style="font-size: x-large;">Loading contents...</a></div>
 </body>
 </html>

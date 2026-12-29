@@ -1,0 +1,545 @@
+<!DOCTYPE html><html lang="ja" dir="ltr">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<base target="_blank">
+	<title>n138-kz.github.io</title>
+	<link rel="stylesheet" type="text/css" href="../../@lib/master.css" />
+	<meta http-equiv="refresh" content="300">
+	<style>
+		table {
+			border-style: solid;
+			border-width: 1px;
+			border-color: #000000;
+			margin-bottom: 3px;
+		}
+		table th, table td {
+			border-bottom-style: solid;
+			border-bottom-width: 1px;
+			border-bottom-color: #000000;
+			white-space: nowrap;
+			padding: 1px;
+		}
+
+		.btn-blink {
+			appearance: none;
+			-webkit-appearance: none;
+			border: 1px solid #767676; /* appearance: none にすると枠線が消えるため指定 */
+			border-radius: 2px;
+			padding: 2px 6px;
+			background-color: #efefef; /* 基準となるデフォルトの背景色 */
+			animation: btn-blink 1.2s ease-in-out infinite alternate;
+		}
+		@keyframes btn-blink {
+			from {
+				background-color: #efefef;
+			}
+			to   {
+				background-color: var(--blink-color, transparent);
+			}
+		}
+
+	</style>
+	<script src="../../@lib/define.js"></script>
+	<script>
+		const putData = async (data={}) => {
+			let url = './info/';
+			let options = {};
+			let req = await fetch(url, {
+				method: 'POST',
+				headers: {
+					'Accept': 'application/json',
+					'Content-Type': 'application/json;utf-8',
+				},
+				body: JSON.stringify(data),
+			});
+			let res = null;
+			console.log(req.status, req.statusText);
+
+			if (false) {
+			} else if (req.status === 401) {
+				location.replace('../../auth/');
+				return;
+			} else if (req.status === 204) {
+				return true;
+			} else {
+				res = await req.text();
+				if (res.length===0) {
+					console.warn(req.status, req.statusText, res);
+					return;
+				}
+
+				try {
+					bin = JSON.parse(res);
+					console.debug(bin);
+					return bin;
+				} catch (error) {
+					console.debug(res);
+					console.debug(error);
+					return;
+				}
+			}
+			return;
+		}
+		const getData = async () => {
+			let url = './info/';
+			let options = {};
+			let req = await fetch(url, {
+				method: 'GET',
+				headers: {
+					'Accept': 'application/json',
+					'Content-Type': 'application/json;utf-8',
+				},
+			});
+			let res = null;
+			console.log(req.status, req.statusText);
+
+			if (false) {
+			} else if (req.status === 401) {
+				location.replace('../../auth/');
+				return;
+			} else if (req.status === 204) {
+				return;
+			} else {
+				res = await req.text();
+				if (res.length===0) {
+					console.warn(req.status, req.statusText, res);
+					return;
+				}
+
+				try {
+					bin = JSON.parse(res);
+					console.debug(bin);
+				} catch (error) {
+					bin = null;
+					console.debug(res);
+					console.debug(error);
+				}
+			}
+
+			return bin;
+		}
+		const buildPage = async () => {
+			const d = [];
+			if (document.getElementsByClassName('container').length!==1) {
+				return;
+			}
+			const e_target = document.getElementsByClassName('container')[0];
+
+			d.push(document.createElement('img'));{
+				d[d.length-1].style.height = '100px';
+				d[d.length-1].style.verticalAlign = 'top';
+				d[d.length-1].alt = '';
+				d[d.length-1].src = URL_LOADING;
+			}
+			e_target.textContent = '';
+			e_target.appendChild(d[d.length-1]);d.pop();
+
+			d.push(document.createElement('div'));{
+				d[d.length-1].style.verticalAlign = 'top';
+
+				d.push(document.createElement('ul'));{
+					d[d.length-1].style.paddingInlineStart = '0';
+					const l=[
+						{ name: 'サインイン / サインアップ', url: '../../auth/' },
+						{ name: '問題集TOP', url: '../../0/' },
+						{ name: 'プロファイル', url: '../' },
+					];
+					for (let i=0; i<l.length; i++) {
+						d.push(document.createElement('li'));{
+							d[d.length-1].style.listStyle = 'none';
+							d.push(document.createElement('a'));{
+								d[d.length-1].target = '_self';
+								d[d.length-1].href = l[i].url;
+								d[d.length-1].textContent = l[i].name;
+							}
+							d[d.length-2].appendChild(d[d.length-1]);d.pop();
+						}
+						d[d.length-2].appendChild(d[d.length-1]);d.pop();
+					}
+				}
+				d[d.length-2].appendChild(d[d.length-1]);d.pop();
+
+				d.push(document.createElement('table'));{
+					d.push(document.createElement('thead'));{
+						d.push(document.createElement('tr'));{
+							d.push(document.createElement('th'));{
+								d[d.length-1].textContent = 'ID';
+							}
+							d[d.length-2].appendChild(d[d.length-1]);d.pop();
+
+							d.push(document.createElement('th'));{
+								d[d.length-1].textContent = 'user.*';
+							}
+							d[d.length-2].appendChild(d[d.length-1]);d.pop();
+
+							d.push(document.createElement('th'));{
+								d[d.length-1].style.width = '50px';
+								d.push(document.createElement('input'));{
+									d[d.length-1].type = 'button';
+									d[d.length-1].value = '更新';
+									d[d.length-1].disabled = true;
+									d[d.length-1].dataset.name = 'resources-update';
+								}
+								d[d.length-2].appendChild(d[d.length-1]);d.pop();
+							}
+							d[d.length-2].appendChild(d[d.length-1]);d.pop();
+
+							d.push(document.createElement('th'));{
+								d[d.length-1].textContent = 'connections.discord';
+							}
+							d[d.length-2].appendChild(d[d.length-1]);d.pop();
+
+						}
+						d[d.length-2].appendChild(d[d.length-1]);d.pop();
+					}
+					d[d.length-2].appendChild(d[d.length-1]);d.pop();
+
+					const data = await getData();
+					d.push(document.createElement('tbody'));{
+						for (let i=0; i<data?.data?.length; i++) {
+							const e_data = data.data[i];
+							d.push(document.createElement('tr'));{
+								d.push(document.createElement('td'));{
+									for (let j=0; j<e_data['user_id'].split('-').length; j++) {
+										if (j!==0) {
+											d.push(document.createElement('br'));{}
+											d[d.length-2].appendChild(d[d.length-1]);d.pop();
+
+											d.push(document.createElement('span'));{
+												d[d.length-1].textContent = '-';
+											}
+											d[d.length-2].appendChild(d[d.length-1]);d.pop();
+										}
+
+										d.push(document.createElement('span'));{
+											d[d.length-1].textContent = e_data['user_id'].split('-')[j];
+										}
+										d[d.length-2].appendChild(d[d.length-1]);d.pop();
+									}
+								}
+								d[d.length-2].appendChild(d[d.length-1]);d.pop();
+
+								d.push(document.createElement('td'));{
+									d[d.length-1].colSpan = '2';
+									d[d.length-1].style.verticalAlign = 'top';
+									d.push(document.createElement('table'));{
+										d[d.length-1].style.width = 'stretch';
+										d.push(document.createElement('tbody'));{
+											d.push(document.createElement('tr'));{
+												d.push(document.createElement('th'));{
+													d[d.length-1].textContent = 'created_at';
+												}
+												d[d.length-2].appendChild(d[d.length-1]);d.pop();
+
+												d.push(document.createElement('td'));{
+													d.push(document.createElement('span'));{
+														d[d.length-1].textContent = new Date(e_data['user_created_at']).toLocaleString();
+													}
+													d[d.length-2].appendChild(d[d.length-1]);d.pop();
+												}
+												d[d.length-2].appendChild(d[d.length-1]);d.pop();
+
+											}
+											d[d.length-2].appendChild(d[d.length-1]);d.pop();
+
+											d.push(document.createElement('tr'));{
+												d.push(document.createElement('th'));{
+													d[d.length-1].textContent = 'updated_at';
+												}
+												d[d.length-2].appendChild(d[d.length-1]);d.pop();
+
+												d.push(document.createElement('td'));{
+													d.push(document.createElement('span'));{
+														d[d.length-1].textContent = new Date(e_data['user_updated_at']).toLocaleString();
+													}
+													d[d.length-2].appendChild(d[d.length-1]);d.pop();
+												}
+												d[d.length-2].appendChild(d[d.length-1]);d.pop();
+
+											}
+											d[d.length-2].appendChild(d[d.length-1]);d.pop();
+
+											d.push(document.createElement('tr'));{
+												d.push(document.createElement('th'));{
+													d[d.length-1].textContent = 'app_username';
+												}
+												d[d.length-2].appendChild(d[d.length-1]);d.pop();
+
+												d.push(document.createElement('td'));{
+													d.push(document.createElement('input'));{
+														d[d.length-1].readOnly = true;
+														d[d.length-1].style.width = 'stretch';
+														d[d.length-1].style.border = 'none';
+														d[d.length-1].setAttribute('ondblclick', 'this.select();');
+														d[d.length-1].value = e_data['user_app_username'];
+													}
+													d[d.length-2].appendChild(d[d.length-1]);d.pop();
+												}
+												d[d.length-2].appendChild(d[d.length-1]);d.pop();
+
+											}
+											d[d.length-2].appendChild(d[d.length-1]);d.pop();
+
+											d.push(document.createElement('tr'));{
+												d.push(document.createElement('th'));{
+													d[d.length-1].textContent = 'app_email';
+												}
+												d[d.length-2].appendChild(d[d.length-1]);d.pop();
+
+												d.push(document.createElement('td'));{
+													d.push(document.createElement('input'));{
+														d[d.length-1].readOnly = true;
+														d[d.length-1].type = 'email';
+														d[d.length-1].style.width = 'stretch';
+														d[d.length-1].style.border = 'none';
+														d[d.length-1].setAttribute('ondblclick', 'this.select();');
+														d[d.length-1].value = e_data['user_app_email'];
+													}
+													d[d.length-2].appendChild(d[d.length-1]);d.pop();
+												}
+												d[d.length-2].appendChild(d[d.length-1]);d.pop();
+											}
+											d[d.length-2].appendChild(d[d.length-1]);d.pop();
+										}
+										d[d.length-2].appendChild(d[d.length-1]);d.pop();
+									}
+									d[d.length-2].appendChild(d[d.length-1]);d.pop();
+
+									d.push(document.createElement('table'));{
+										d[d.length-1].style.width = 'stretch';
+										d.push(document.createElement('tbody'));{
+											d.push(document.createElement('tr'));{
+												d.push(document.createElement('th'));{
+													d[d.length-1].dataset.name = 'app';
+													d[d.length-1].textContent = 'user.role';
+												}
+												d[d.length-2].appendChild(d[d.length-1]);d.pop();
+
+												d.push(document.createElement('td'));{
+													d.push(document.createElement('select'));{
+														for (let j=0; j<data.legend.role.length; j++) {
+															if (j>=3 && (data.legend.role[j].id&1)!==1) {
+																continue;
+															}
+
+															d.push(document.createElement('option'));{
+																d[d.length-1].value = data.legend.role[j].id;
+																d[d.length-1].textContent = `${data.legend.role[j].id} ${data.legend.role[j].description}`;
+															}
+															d[d.length-2].appendChild(d[d.length-1]);d.pop();
+														}
+													}
+													d[d.length-1].value = e_data['user_role'];
+													d[d.length-1].dataset.name = 'select-role';
+													d[d.length-2].appendChild(d[d.length-1]);d.pop();
+												}
+												d[d.length-2].appendChild(d[d.length-1]);d.pop();
+											}
+											d[d.length-2].appendChild(d[d.length-1]);d.pop();
+
+											d.push(document.createElement('tr'));{
+												d.push(document.createElement('th'));{
+													d[d.length-1].dataset.name = 'installationtechniciandigitalclass1';
+													d[d.length-1].textContent = '工事担任者デジタル1級.role';
+												}
+												d[d.length-2].appendChild(d[d.length-1]);d.pop();
+
+												d.push(document.createElement('td'));{
+													d.push(document.createElement('select'));{
+														for (let j=0; j<data.legend.role.length; j++) {
+															if (j>=3 && (data.legend.role[j].id&1)!==1) {
+																continue;
+															}
+
+															d.push(document.createElement('option'));{
+																d[d.length-1].value = data.legend.role[j].id;
+																d[d.length-1].textContent = `${data.legend.role[j].id} ${data.legend.role[j].description}`;
+															}
+															d[d.length-2].appendChild(d[d.length-1]);d.pop();
+														}
+													}
+													d[d.length-1].value = e_data['installationtechniciandigitalclass1_role'];
+													d[d.length-1].dataset.name = 'select-role';
+													d[d.length-2].appendChild(d[d.length-1]);d.pop();
+												}
+												d[d.length-2].appendChild(d[d.length-1]);d.pop();
+											}
+											d[d.length-2].appendChild(d[d.length-1]);d.pop();
+										}
+										d[d.length-2].appendChild(d[d.length-1]);d.pop();
+									}
+									d[d.length-2].appendChild(d[d.length-1]);d.pop();
+								}
+								d[d.length-2].appendChild(d[d.length-1]);d.pop();
+
+								d.push(document.createElement('td'));{
+									d[d.length-1].style.verticalAlign = 'top';
+									d.push(document.createElement('table'));{
+										d[d.length-1].style.width = 'stretch';
+										d.push(document.createElement('tbody'));{
+											d.push(document.createElement('tr'));{
+												d.push(document.createElement('th'));{
+													d[d.length-1].textContent = 'ID';
+												}
+												d[d.length-2].appendChild(d[d.length-1]);d.pop();
+
+												d.push(document.createElement('td'));{
+													d[d.length-1].style.textAlign = 'right';
+													d.push(document.createElement('span'));{
+														d[d.length-1].textContent = e_data['discord_id'];
+													}
+													d[d.length-2].appendChild(d[d.length-1]);d.pop();
+												}
+												d[d.length-2].appendChild(d[d.length-1]);d.pop();
+
+											}
+											d[d.length-2].appendChild(d[d.length-1]);d.pop();
+
+											d.push(document.createElement('tr'));{
+												d.push(document.createElement('th'));{
+													d[d.length-1].textContent = 'username';
+												}
+												d[d.length-2].appendChild(d[d.length-1]);d.pop();
+
+												d.push(document.createElement('td'));{
+													d.push(document.createElement('input'));{
+														d[d.length-1].readOnly = true;
+														d[d.length-1].style.width = 'stretch';
+														d[d.length-1].style.border = 'none';
+														d[d.length-1].setAttribute('ondblclick', 'this.select();');
+														d[d.length-1].value = e_data['discord_username'];
+													}
+													d[d.length-2].appendChild(d[d.length-1]);d.pop();
+												}
+												d[d.length-2].appendChild(d[d.length-1]);d.pop();
+
+											}
+											d[d.length-2].appendChild(d[d.length-1]);d.pop();
+
+											d.push(document.createElement('tr'));{
+												d.push(document.createElement('th'));{
+													d[d.length-1].textContent = 'global_name';
+												}
+												d[d.length-2].appendChild(d[d.length-1]);d.pop();
+
+												d.push(document.createElement('td'));{
+													d.push(document.createElement('input'));{
+														d[d.length-1].readOnly = true;
+														d[d.length-1].style.width = 'stretch';
+														d[d.length-1].style.border = 'none';
+														d[d.length-1].setAttribute('ondblclick', 'this.select();');
+														d[d.length-1].value = e_data['discord_global_name'];
+													}
+													d[d.length-2].appendChild(d[d.length-1]);d.pop();
+												}
+												d[d.length-2].appendChild(d[d.length-1]);d.pop();
+
+											}
+											d[d.length-2].appendChild(d[d.length-1]);d.pop();
+
+											d.push(document.createElement('tr'));{
+												d.push(document.createElement('th'));{
+													d[d.length-1].textContent = 'email';
+												}
+												d[d.length-2].appendChild(d[d.length-1]);d.pop();
+
+												d.push(document.createElement('td'));{
+													d.push(document.createElement('input'));{
+														d[d.length-1].readOnly = true;
+														d[d.length-1].type = 'email';
+														d[d.length-1].style.width = 'stretch';
+														d[d.length-1].style.border = 'none';
+														d[d.length-1].setAttribute('ondblclick', 'this.select();');
+														d[d.length-1].value = e_data['discord_email'];
+													}
+													d[d.length-2].appendChild(d[d.length-1]);d.pop();
+												}
+												d[d.length-2].appendChild(d[d.length-1]);d.pop();
+
+											}
+											d[d.length-2].appendChild(d[d.length-1]);d.pop();
+
+											d.push(document.createElement('tr'));{
+												d.push(document.createElement('th'));{
+													d[d.length-1].textContent = 'avatar';
+												}
+												d[d.length-2].appendChild(d[d.length-1]);d.pop();
+
+												d.push(document.createElement('td'));{
+													d.push(document.createElement('img'));{
+														d[d.length-1].src = `https://cdn.discordapp.com/avatars/${e_data['discord_id']}/${e_data['discord_avatar']}.png`;
+													}
+													d[d.length-2].appendChild(d[d.length-1]);d.pop();
+												}
+												d[d.length-2].appendChild(d[d.length-1]);d.pop();
+
+											}
+											d[d.length-2].appendChild(d[d.length-1]);d.pop();
+
+										}
+										d[d.length-2].appendChild(d[d.length-1]);d.pop();
+									}
+									d[d.length-2].appendChild(d[d.length-1]);d.pop();
+								}
+								d[d.length-2].appendChild(d[d.length-1]);d.pop();
+
+							}
+							d[d.length-2].appendChild(d[d.length-1]);d.pop();
+						}
+					}
+					d[d.length-2].appendChild(d[d.length-1]);d.pop();
+				}
+				d[d.length-2].appendChild(d[d.length-1]);d.pop();
+			}
+
+			Array.from(d[d.length-1].querySelectorAll('[data-name="select-role"]')).map(el=>{
+				el.addEventListener('change', ()=>{
+					el.style.backgroundColor = 'khaki';
+					el.dataset.changed = 'true';
+					Array.from(document.querySelectorAll('[data-name="resources-update"]')).map(el=>{
+						el.style.setProperty('--blink-color', 'khaki');
+						el.classList.add('btn-blink');
+						el.disabled = false;
+					});
+				});
+			});
+			Array.from(d[d.length-1].querySelectorAll('[data-name="resources-update"]')).map(async el=>{
+				el.addEventListener('click', async ()=>{
+					const cascade = [];
+					const cascade_core = document.querySelectorAll('[data-changed="true"][data-name="select-role"]');
+					const cascade_userid = Array.from(cascade_core).map(els1=>els1.parentNode.parentNode.parentNode.parentNode.parentNode.parentNode.querySelector('td').textContent);
+					const cascade_key = Array.from(cascade_core).map(els1=>els1.parentNode.parentNode.querySelector('th')?.dataset?.name);
+					const cascade_value = Array.from(cascade_core).map(els1=>els1.value);
+					for (let i=0; i<cascade_core.length; i++) {
+						cascade.push({
+							uid: cascade_userid[i],
+							key: cascade_key[i],
+							value: cascade_value[i],
+						});
+					}
+					console.log(cascade, cascade_userid, cascade_key, cascade_value, cascade_core);
+
+					if (await putData(cascade) !== true) {
+						el.disabled = true;
+						el.classList.remove('btn-blink');
+						el.style.backgroundColor = 'pink';
+						Array.from(cascade_core).map(els1=>els1.style.backgroundColor = 'pink');
+						window.alert('Error');
+						return;
+					}
+					buildPage();
+				});
+			});
+
+			e_target.textContent = '';
+			e_target.appendChild(d[d.length-1]);d.pop();
+		}
+		document.addEventListener('DOMContentLoaded', buildPage);
+	</script>
+</head>
+<body>
+	<h1><a href="https://n138-kz.github.io">n138.jp</a></h1>
+	<div class="container"></div>
+</body>
+</html>

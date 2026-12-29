@@ -231,7 +231,7 @@ DROP VIEW IF EXISTS vw_InstallationTechnicianDigitalClass1_mondaiset_recentadd;
 CREATE OR REPLACE VIEW vw_InstallationTechnicianDigitalClass1_mondaiset_recentadd AS
     SELECT id,openid,created_at,updated_at
     FROM installationtechniciandigitalclass1_mondaiset
-    WHERE created_at > CURRENT_TIMESTAMP - INTERVAL '12 hours' OR mondai->'kaisetsu'->'text' IS NULL OR mondai->'kaisetsu'->>'text' <> ''
+    WHERE created_at > CURRENT_TIMESTAMP - INTERVAL '12 hours' OR mondai->'kaisetsu'->'text' IS NULL OR mondai->'kaisetsu'->>'text' = ''
     ORDER BY created_at ASC;
 
 DROP VIEW IF EXISTS vw_InstallationTechnicianDigitalClass1_exam_rounds;
@@ -336,5 +336,31 @@ CREATE OR REPLACE VIEW vw_InstallationTechnicianDigitalClass1_category3_exam_rou
 
         -- 2. 「第◯回」を数値にして並べる
         CAST(SUBSTRING(o FROM '第([0-9]+)回') AS INTEGER) ASC;
+
+COMMIT;
+
+BEGIN;
+-- 親テーブル更新時の自動同期関数（親が子より小さくなったら、子を親に合わせる）
+CREATE OR REPLACE FUNCTION sync_itdc1_user_role_from_parent()
+RETURNS TRIGGER AS $$
+BEGIN
+    IF NEW.role IS DISTINCT FROM OLD.role THEN
+        UPDATE InstallationTechnicianDigitalClass1_user
+        SET
+            role = NEW.role,
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = NEW.id
+          AND role > NEW.role;
+    END IF;
+
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+-- 親テーブル（app_user）へのトリガー設定
+CREATE TRIGGER trg_sync_itdc1_user_role
+AFTER UPDATE OF role ON app_user
+FOR EACH ROW
+EXECUTE FUNCTION sync_itdc1_user_role_from_parent();
 
 COMMIT;
