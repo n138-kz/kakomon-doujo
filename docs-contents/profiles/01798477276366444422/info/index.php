@@ -83,8 +83,16 @@ if (false) {
         'u.app_username as user_app_username',
         'u.email as user_app_email',
         'u.role as user_role',
-        'sub1.role as installationtechniciandigitalclass1_role',
-    ]).' FROM app_user u LEFT JOIN installationtechniciandigitalclass1_user sub1 ON u.id = sub1.id ORDER BY u.created_at ASC;';
+        'rs1.role as installationtechniciandigitalclass1_role',
+        "cd.rawjson->>'id' discord_id",
+        "cd.rawjson->>'email' discord_email",
+        "cd.rawjson->>'avatar' discord_avatar",
+        "cd.rawjson->>'username' discord_username",
+        "cd.rawjson->>'global_name' discord_global_name",
+    ]).' FROM app_user u'
+    .' LEFT JOIN installationtechniciandigitalclass1_user rs1 ON u.id = rs1.id'
+    .' LEFT JOIN app_user_connections_discord cd ON u.id = cd.id'
+    .' ORDER BY u.created_at ASC;';
     error_log(var_export($sql, 1));
 
     $resource = $proc->execSQL($sql);

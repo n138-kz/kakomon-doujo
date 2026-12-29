@@ -185,6 +185,11 @@
 							}
 							d[d.length-2].appendChild(d[d.length-1]);d.pop();
 
+							d.push(document.createElement('th'));{
+								d[d.length-1].textContent = 'connections.discord';
+							}
+							d[d.length-2].appendChild(d[d.length-1]);d.pop();
+
 						}
 						d[d.length-2].appendChild(d[d.length-1]);d.pop();
 					}
@@ -360,6 +365,117 @@
 												d[d.length-2].appendChild(d[d.length-1]);d.pop();
 											}
 											d[d.length-2].appendChild(d[d.length-1]);d.pop();
+										}
+										d[d.length-2].appendChild(d[d.length-1]);d.pop();
+									}
+									d[d.length-2].appendChild(d[d.length-1]);d.pop();
+								}
+								d[d.length-2].appendChild(d[d.length-1]);d.pop();
+
+								d.push(document.createElement('td'));{
+									d[d.length-1].style.verticalAlign = 'top';
+									d.push(document.createElement('table'));{
+										d[d.length-1].style.width = 'stretch';
+										d.push(document.createElement('tbody'));{
+											d.push(document.createElement('tr'));{
+												d.push(document.createElement('th'));{
+													d[d.length-1].textContent = 'ID';
+												}
+												d[d.length-2].appendChild(d[d.length-1]);d.pop();
+
+												d.push(document.createElement('td'));{
+													d[d.length-1].style.textAlign = 'right';
+													d.push(document.createElement('span'));{
+														d[d.length-1].textContent = e_data['discord_id'];
+													}
+													d[d.length-2].appendChild(d[d.length-1]);d.pop();
+												}
+												d[d.length-2].appendChild(d[d.length-1]);d.pop();
+
+											}
+											d[d.length-2].appendChild(d[d.length-1]);d.pop();
+
+											d.push(document.createElement('tr'));{
+												d.push(document.createElement('th'));{
+													d[d.length-1].textContent = 'username';
+												}
+												d[d.length-2].appendChild(d[d.length-1]);d.pop();
+
+												d.push(document.createElement('td'));{
+													d.push(document.createElement('input'));{
+														d[d.length-1].readOnly = true;
+														d[d.length-1].style.width = 'stretch';
+														d[d.length-1].style.border = 'none';
+														d[d.length-1].setAttribute('ondblclick', 'this.select();');
+														d[d.length-1].value = e_data['discord_username'];
+													}
+													d[d.length-2].appendChild(d[d.length-1]);d.pop();
+												}
+												d[d.length-2].appendChild(d[d.length-1]);d.pop();
+
+											}
+											d[d.length-2].appendChild(d[d.length-1]);d.pop();
+
+											d.push(document.createElement('tr'));{
+												d.push(document.createElement('th'));{
+													d[d.length-1].textContent = 'global_name';
+												}
+												d[d.length-2].appendChild(d[d.length-1]);d.pop();
+
+												d.push(document.createElement('td'));{
+													d.push(document.createElement('input'));{
+														d[d.length-1].readOnly = true;
+														d[d.length-1].style.width = 'stretch';
+														d[d.length-1].style.border = 'none';
+														d[d.length-1].setAttribute('ondblclick', 'this.select();');
+														d[d.length-1].value = e_data['discord_global_name'];
+													}
+													d[d.length-2].appendChild(d[d.length-1]);d.pop();
+												}
+												d[d.length-2].appendChild(d[d.length-1]);d.pop();
+
+											}
+											d[d.length-2].appendChild(d[d.length-1]);d.pop();
+
+											d.push(document.createElement('tr'));{
+												d.push(document.createElement('th'));{
+													d[d.length-1].textContent = 'email';
+												}
+												d[d.length-2].appendChild(d[d.length-1]);d.pop();
+
+												d.push(document.createElement('td'));{
+													d.push(document.createElement('input'));{
+														d[d.length-1].readOnly = true;
+														d[d.length-1].type = 'email';
+														d[d.length-1].style.width = 'stretch';
+														d[d.length-1].style.border = 'none';
+														d[d.length-1].setAttribute('ondblclick', 'this.select();');
+														d[d.length-1].value = e_data['discord_email'];
+													}
+													d[d.length-2].appendChild(d[d.length-1]);d.pop();
+												}
+												d[d.length-2].appendChild(d[d.length-1]);d.pop();
+
+											}
+											d[d.length-2].appendChild(d[d.length-1]);d.pop();
+
+											d.push(document.createElement('tr'));{
+												d.push(document.createElement('th'));{
+													d[d.length-1].textContent = 'avatar';
+												}
+												d[d.length-2].appendChild(d[d.length-1]);d.pop();
+
+												d.push(document.createElement('td'));{
+													d.push(document.createElement('img'));{
+														d[d.length-1].src = `https://cdn.discordapp.com/avatars/${e_data['discord_id']}/${e_data['discord_avatar']}.png`;
+													}
+													d[d.length-2].appendChild(d[d.length-1]);d.pop();
+												}
+												d[d.length-2].appendChild(d[d.length-1]);d.pop();
+
+											}
+											d[d.length-2].appendChild(d[d.length-1]);d.pop();
+
 										}
 										d[d.length-2].appendChild(d[d.length-1]);d.pop();
 									}
