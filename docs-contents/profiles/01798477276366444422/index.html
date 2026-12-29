@@ -60,6 +60,8 @@
 			} else if (req.status === 401) {
 				location.replace('../../auth/');
 				return;
+			} else if (req.status === 403) {
+				return;
 			} else if (req.status === 204) {
 				return true;
 			} else {
@@ -97,6 +99,9 @@
 			if (false) {
 			} else if (req.status === 401) {
 				location.replace('../../auth/');
+				return;
+			} else if (req.status === 403) {
+				location.replace('../');
 				return;
 			} else if (req.status === 204) {
 				return;
