@@ -144,6 +144,18 @@ if (false) {
             error_log($m); die($m);
         }
     } elseif (explode(';', $_SERVER['CONTENT_TYPE'])[0]==='multipart/form-data') {}
+    error_log(__FILE__.'#'.__LINE__.PHP_EOL.json_encode($_POST, JSON_PRETTY_PRINT|JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES));
+
+    foreach ($_POST as $k_data => $v_data) {
+        $sql = "UPDATE {$v_data['key']}_user SET role=:val WHERE id=:uid";
+        error_log(var_export($sql, 1));
+
+        $resource = $proc->execSQL($sql, [
+            'uid' => $v_data['uid'],
+            'val' => $v_data['value'],
+        ]);
+        error_log(var_export($resource, 1));
+    }
     echo json_encode($_POST);
 } else {
     http_response_code(405);
