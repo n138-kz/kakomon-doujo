@@ -347,7 +347,7 @@
 			});
 			Array.from(d[d.length-1].querySelectorAll('[data-name="resources-update"]')).map(el=>{
 				el.addEventListener('click', ()=>{
-					location.replace(location.href.split('?')[0]);
+					console.log(document.querySelectorAll('[data-changed="true"][data-name="select-role"]'));
 				});
 			});
 
