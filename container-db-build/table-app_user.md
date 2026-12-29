@@ -26,7 +26,7 @@ erDiagram
   app_user_connections_discord_guilds {
     UUID idx
     UUID id
-    INT discord_uid
+    BIGINT discord_uid
     JSONB rawjson
     TIMESTAMPTZ created_at
     TIMESTAMPTZ updated_at
@@ -34,7 +34,7 @@ erDiagram
   app_user_connections_discord_connections {
     UUID idx
     UUID id
-    INT discord_uid
+    BIGINT discord_uid
     JSONB rawjson
     TIMESTAMPTZ created_at
     TIMESTAMPTZ updated_at
