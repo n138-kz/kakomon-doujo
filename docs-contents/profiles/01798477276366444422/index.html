@@ -388,10 +388,23 @@
 			});
 			Array.from(d[d.length-1].querySelectorAll('[data-name="resources-update"]')).map(el=>{
 				el.addEventListener('click', ()=>{
-					let cascade = [];
-					cascade = document.querySelectorAll('[data-changed="true"][data-name="select-role"]');
-					cascade_id = Array.from(cascade).map(els1=>els1.parentNode.parentNode.parentNode.parentNode.parentNode.parentNode.querySelector('td').textContent);
-					console.log(cascade_id, cascade);
+					const cascade = [];
+					const cascade_core = document.querySelectorAll('[data-changed="true"][data-name="select-role"]');
+					const cascade_userid = Array.from(cascade_core).map(els1=>els1.parentNode.parentNode.parentNode.parentNode.parentNode.parentNode.querySelector('td').textContent);
+					const cascade_key = Array.from(cascade_core).map(els1=>els1.parentNode.parentNode.querySelector('th')?.dataset?.name);
+					const cascade_value = Array.from(cascade_core).map(els1=>els1.value);
+					for (let i=0; i<cascade_core.length; i++) {
+						cascade.push({
+							uid: cascade_userid[i],
+							key: cascade_key[i],
+							value: cascade_value[i],
+						});
+					}
+					console.log(cascade, cascade_userid, cascade_key, cascade_value, cascade_core);
+
+					putData(cascade);
+
+					location.replace(location.href.split('?')[0]);
 				});
 			});
 
