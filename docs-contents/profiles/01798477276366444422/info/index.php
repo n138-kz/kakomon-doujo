@@ -44,6 +44,36 @@ error_log(__FILE__.'#'.__LINE__.': '. var_export([
 	'request_method' => $_SERVER['REQUEST_METHOD'],
 ], 1));
 
+$role = $proc->role('app');
+foreach ($role['role_descr'] as $k => $v) {
+	define('DB_ACCESS_LEVEL_FLAG_'.$v['description'], $v['id']);
+	/* * ($role['user'] & DB_ACCESS_LEVEL_FLAG_SEARCH) !== 0 * */
+	/* * ($role['user'] & DB_ACCESS_LEVEL_FLAG_READ) !== 0 * */
+	/* * ($role['user'] & DB_ACCESS_LEVEL_FLAG_UPDATE) !== 0 * */
+	/* * ($role['user'] & DB_ACCESS_LEVEL_FLAG_REGIST) !== 0 * */
+	/* * ($role['user'] & DB_ACCESS_LEVEL_FLAG_DELETE) !== 0 * */
+}
+if (!(($role['user'] & DB_ACCESS_LEVEL_FLAG_COMBI_MANAGE) !== 0)) {
+    http_response_code(403);
+    header('Content-Type: application/json');
+    $m = json_encode([
+        'status' => http_response_code(),
+        'user' => [
+            'permission' => [
+                'role' => $role['user'],
+                'role_catalog' => $role['role_descr'],
+                'minimum_accesslevel' => DB_ACCESS_LEVEL_FLAG_COMBI_MANAGE,
+                'access_approved' => (($role['user'] & DB_ACCESS_LEVEL_FLAG_COMBI_MANAGE) !== 0),
+            ]
+        ],
+        'error' => [
+            'title' => 'Forbidden.',
+            'message' => 'You are NOT having permission on this resource.',
+        ],
+    ]);
+    error_log($m); die($m);
+}
+
 if (false) {
 } elseif ($_SERVER['REQUEST_METHOD']=='GET') {
     $url = 'SELECT '.implode(',', [
