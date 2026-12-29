@@ -19,11 +19,18 @@ class ar4pdwv9ztygsbqg extends local {
             $stm = $this->conn_database->prepare($sql);
             $stm->execute($args);
             $res = $stm->fetchAll(\PDO::FETCH_ASSOC);
-            return $res;
+            return [
+                'ok' => true,
+                'data' => $res,
+            ];
         } catch (\PDOException $e) {
             if ($this->conn_database->inTransaction()) { $this->conn_database->rollback(); }
             error_log('Error has occured on '.$e->getFile().'#'.$e->getLine());
             error_log('[Stack trace]'.PHP_EOL.'[0] '.$e->getMessage().PHP_EOL.'[1] '.$e->getTraceAsString());
+            return [
+                'ok' => false,
+                'data' => $e->getMessage(),
+            ];
         }
     }
 }
@@ -98,27 +105,27 @@ if (false) {
     $resource = $proc->execSQL($sql);
     error_log(var_export($resource, 1));
 
-    $content['data'] = $resource;
+    $content['data'] = $resource['data'];
 
     $sql = 'SELECT * FROM app_user_role ORDER BY id ASC;';
     $resource = $proc->execSQL($sql);
 
-    $content['legend']['role'] = $resource;
+    $content['legend']['role'] = $resource['data'];
 
     $sql = "SELECT n.nspname as schema, c.relname as name, CASE c.relkind WHEN 'r' THEN 'table' WHEN 'v' THEN 'view' WHEN 'm' THEN 'materialized view' WHEN 'i' THEN 'index' WHEN 'S' THEN 'sequence' WHEN 't' THEN 'TOAST table' WHEN 'f' THEN 'foreign table' WHEN 'p' THEN 'partitioned table' WHEN 'I' THEN 'partitioned index' END as type, pg_catalog.pg_get_userbyid(c.relowner) as owner FROM pg_catalog.pg_class c LEFT JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace LEFT JOIN pg_catalog.pg_am am ON am.oid = c.relam WHERE c.relkind IN ('r','p','v','m','S','f','') AND n.nspname <> 'pg_catalog' AND n.nspname !~ '^pg_toast' AND n.nspname <> 'information_schema' AND pg_catalog.pg_table_is_visible(c.oid) ORDER BY 1,2;";
     $resource = $proc->execSQL($sql);
 
-    $content['legend']['d'] = $resource;
+    $content['legend']['d'] = $resource['data'];
 
     $sql = "SELECT n.nspname as Schema, c.relname as Name, CASE c.relkind WHEN 'r' THEN 'table' WHEN 'v' THEN 'view' WHEN 'm' THEN 'materialized view' WHEN 'i' THEN 'index' WHEN 'S' THEN 'sequence' WHEN 't' THEN 'TOAST table' WHEN 'f' THEN 'foreign table' WHEN 'p' THEN 'partitioned table' WHEN 'I' THEN 'partitioned index' END as Type, pg_catalog.pg_get_userbyid(c.relowner) as Owner FROM pg_catalog.pg_class c LEFT JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace LEFT JOIN pg_catalog.pg_am am ON am.oid = c.relam WHERE c.relkind IN ('r','p','') AND n.nspname <> 'pg_catalog' AND n.nspname !~ '^pg_toast' AND n.nspname <> 'information_schema' AND pg_catalog.pg_table_is_visible(c.oid) ORDER BY 1,2;";
     $resource = $proc->execSQL($sql);
 
-    $content['legend']['dt'] = $resource;
+    $content['legend']['dt'] = $resource['data'];
 
     $sql = "SELECT n.nspname as Schema, c.relname as Name, CASE c.relkind WHEN 'r' THEN 'table' WHEN 'v' THEN 'view' WHEN 'm' THEN 'materialized view' WHEN 'i' THEN 'index' WHEN 'S' THEN 'sequence' WHEN 't' THEN 'TOAST table' WHEN 'f' THEN 'foreign table' WHEN 'p' THEN 'partitioned table' WHEN 'I' THEN 'partitioned index' END as Type, pg_catalog.pg_get_userbyid(c.relowner) as Owner FROM pg_catalog.pg_class c LEFT JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace WHERE c.relkind IN ('v','') AND n.nspname <> 'pg_catalog' AND n.nspname !~ '^pg_toast' AND n.nspname <> 'information_schema' AND pg_catalog.pg_table_is_visible(c.oid) ORDER BY 1,2;";
     $resource = $proc->execSQL($sql);
 
-    $content['legend']['dv'] = $resource;
+    $content['legend']['dv'] = $resource['data'];
 
     echo json_encode($content, JSON_PRETTY_PRINT|JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES);
 } elseif ($_SERVER['REQUEST_METHOD']=='POST') {
