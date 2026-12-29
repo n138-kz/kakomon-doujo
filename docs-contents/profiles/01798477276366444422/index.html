@@ -20,6 +20,25 @@
 			white-space: nowrap;
 			padding: 1px;
 		}
+
+		.btn-blink {
+			appearance: none;
+			-webkit-appearance: none;
+			border: 1px solid #767676; /* appearance: none にすると枠線が消えるため指定 */
+			border-radius: 2px;
+			padding: 2px 6px;
+			background-color: #efefef; /* 基準となるデフォルトの背景色 */
+			animation: btn-blink 1.2s ease-in-out infinite alternate;
+		}
+		@keyframes btn-blink {
+			from {
+				background-color: #efefef;
+			}
+			to   {
+				background-color: var(--blink-color, transparent);
+			}
+		}
+
 	</style>
 	<script src="../../@lib/define.js"></script>
 	<script>
@@ -114,6 +133,18 @@
 							}
 							d[d.length-2].appendChild(d[d.length-1]);d.pop();
 
+							d.push(document.createElement('th'));{
+								d[d.length-1].style.width = '50px';
+								d.push(document.createElement('input'));{
+									d[d.length-1].type = 'button';
+									d[d.length-1].value = '更新';
+									d[d.length-1].disabled = true;
+									d[d.length-1].dataset.name = 'resources-update';
+								}
+								d[d.length-2].appendChild(d[d.length-1]);d.pop();
+							}
+							d[d.length-2].appendChild(d[d.length-1]);d.pop();
+
 						}
 						d[d.length-2].appendChild(d[d.length-1]);d.pop();
 					}
@@ -145,6 +176,7 @@
 								d[d.length-2].appendChild(d[d.length-1]);d.pop();
 
 								d.push(document.createElement('td'));{
+									d[d.length-1].colSpan = '2';
 									d.push(document.createElement('table'));{
 										d[d.length-1].style.width = 'stretch';
 										d.push(document.createElement('tbody'));{
@@ -306,6 +338,16 @@
 				el.addEventListener('change', ()=>{
 					el.style.backgroundColor = 'khaki';
 					el.dataset.changed = 'true';
+					Array.from(document.querySelectorAll('[data-name="resources-update"]')).map(el=>{
+						el.style.setProperty('--blink-color', 'khaki');
+						el.classList.add('btn-blink');
+						el.disabled = false;
+					});
+				});
+			});
+			Array.from(d[d.length-1].querySelectorAll('[data-name="resources-update"]')).map(el=>{
+				el.addEventListener('click', ()=>{
+					location.replace(location.href.split('?')[0]);
 				});
 			});
 
