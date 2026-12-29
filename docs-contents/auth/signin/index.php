@@ -401,7 +401,7 @@ class auth extends local {
 			try {
 				$session_user = [];
 				for ($i=0;$i<2;$i++) {
-					$sql = "SELECT id,rawjson FROM vw_app_user_connections_discord WHERE rawjson->>'id' = ?";
+					$sql = "SELECT id, rawjson FROM vw_app_user_connections_discord WHERE rawjson->>'id' = ?";
 					if (!$this->conn_database->inTransaction()) { $this->conn_database->beginTransaction(); }
 					$stm = $this->conn_database->prepare($sql);
 					$res = $stm->execute([$discord_user['id']]);
