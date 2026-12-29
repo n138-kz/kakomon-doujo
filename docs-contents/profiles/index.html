@@ -131,8 +131,8 @@
 			document.querySelector('table td input[type=text][data-name=name]').value  = user.data.configured.name;
 			document.querySelector('table td input[type=text][data-name=email]').value = user.data.configured.email;
 			document.querySelector('table td output[data-name=userid]').value     = user.user.app_userid;
-			document.querySelector('table td output[data-name=created_at]').value = user.user.created_at;
-			document.querySelector('table td output[data-name=updated_at]').value = user.user.updated_at;
+			document.querySelector('table td output[data-name=created_at]').value = new Date(user.user.created_at).toLocaleString();
+			document.querySelector('table td output[data-name=updated_at]').value = new Date(user.user.updated_at).toLocaleString();
 
 			{
 				session_histories_title = [
