@@ -9,6 +9,31 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;
 
+-- FUNCTION uuidv7
+CREATE OR REPLACE FUNCTION uuid_generate_v7()
+RETURNS uuid
+AS $$
+DECLARE
+  unix_ts_ms bytea;
+  uuid_bytes bytea;
+BEGIN
+  -- 48ビットのミリ秒タイムスタンプを取得
+  unix_ts_ms = substring(int8send(floor(extract(epoch FROM clock_timestamp()) * 1000)::bigint) FROM 3);
+
+  -- タイムスタンプ(6バイト) + ランダム値(10バイト) を結合
+  -- ※ pgcrypto がない場合は gen_random_uuid() からバイト列を切り出して代用可能
+  uuid_bytes = unix_ts_ms || decode(replace(gen_random_uuid()::text, '-', ''), 'hex');
+
+  -- バージョン7 (0x70) とバリアント (0x80) のビットを設定
+  uuid_bytes = set_byte(uuid_bytes, 6, (get_byte(uuid_bytes, 6) & 15) | 112);
+  uuid_bytes = set_byte(uuid_bytes, 8, (get_byte(uuid_bytes, 8) & 63) | 128);
+
+  RETURN encode(uuid_bytes, 'hex')::uuid;
+END
+$$
+LANGUAGE plpgsql
+VOLATILE;
+
 -- TABLE
 DROP TABLE IF EXISTS app_user_role CASCADE;
 CREATE TABLE IF NOT EXISTS IF NOT EXISTS app_user_role (
