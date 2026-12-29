@@ -400,30 +400,25 @@ class auth extends local {
 			}
 			try {
 				$session_user = [];
-				for ($i=0;$i<2;$i++) {
-					$sql = "SELECT id,rawjson FROM vw_app_user_connections_discord WHERE rawjson->>'id' = ?";
-					if (!$this->conn_database->inTransaction()) { $this->conn_database->beginTransaction(); }
-					$stm = $this->conn_database->prepare($sql);
-					$res = $stm->execute([$discord_user['id']]);
-					if ($this->conn_database->inTransaction()) { $this->conn_database->commit(); }
-					if ($stm->rowCount()>0) {
-						$res = $stm->fetch(\PDO::FETCH_ASSOC);
-						$res['id'] = $res['id'] ?? '_';
-						$res['rawjson'] = json_decode($res['rawjson'], true) ?? [];
-						$session_user = $res;
-
-						$sql = 'UPDATE app_user SET rawjson=? WHERE id=?';
-						if (!$this->conn_database->inTransaction()) { $this->conn_database->beginTransaction(); }
+				if (!$this->conn_database->inTransaction()) {
+					$this->conn_database->beginTransaction();
+					for ($i=0;$i<2;$i++) {
+						$sql = "SELECT id, rawjson FROM vw_app_user_connections_discord WHERE rawjson->>'id' = ?";
 						$stm = $this->conn_database->prepare($sql);
-						$res = $stm->execute([
-							json_encode($discord_user),
-							$res['id'],
-						]);
-						if ($this->conn_database->inTransaction()) { $this->conn_database->commit(); }
-					} else {
-						if (!$this->conn_database->inTransaction()) {
-							$this->conn_database->beginTransaction();
+						$res = $stm->execute([$discord_user['id']]);
+						if ($stm->rowCount()>0) {
+							$res = $stm->fetch(\PDO::FETCH_ASSOC);
+							$res['id'] = $res['id'] ?? '_';
+							$res['rawjson'] = json_decode($res['rawjson'], true) ?? [];
+							$session_user = $res;
 
+							$sql = 'UPDATE app_user SET rawjson=? WHERE id=?';
+							$stm = $this->conn_database->prepare($sql);
+							$res = $stm->execute([
+								json_encode($discord_user),
+								$res['id'],
+							]);
+						} else {
 							$sql = "INSERT INTO app_user (role) VALUES (0) RETURNING id;";
 							$stm = $this->conn_database->prepare($sql);
 							$res = $stm->execute();
@@ -440,16 +435,59 @@ class auth extends local {
 								$newuser_id,
 								json_encode($discord_user),
 							]);
-
-							if ($this->conn_database->inTransaction()) { $this->conn_database->commit(); }
 						}
 					}
+
+					if (!(isset($session_user) && isset($session_user['id']))) {
+						if ($this->conn_database->inTransaction()) { $this->conn_database->rollback(); }
+						throw new \Exception('Unable get id');
+					}
+
+					{
+						$url = 'https://discord.com/api/v10/users/@me/guilds';
+
+						$sql = "DELETE FROM app_user_connections_discord_guilds WHERE id = ?;";
+						$stm = $this->conn_database->prepare($sql);
+						$res = $stm->execute([
+							$session_user['id'],
+						]);
+
+						$sql = "INSERT INTO app_user_connections_discord_guilds (id, rawjson, discord_uid) VALUES (?, ?, ?);";
+						$stm = $this->conn_database->prepare($sql);
+
+						foreach ($api_result[$url][count($api_result[$url])-1] as $api_result_k => $api_result_v) {
+							$res = $stm->execute([
+								$session_user['id'],
+								json_encode($api_result_v, JSON_UNESCAPED_UNICODE|JSON_INVALID_UTF8_IGNORE),
+								(int)$discord_user['id'],
+							]);
+						}
+					}
+
+					{
+						$url = 'https://discord.com/api/v10/users/@me/connections';
+
+						$sql = "DELETE FROM app_user_connections_discord_connections WHERE id = ?;";
+						$stm = $this->conn_database->prepare($sql);
+						$res = $stm->execute([
+							$session_user['id'],
+						]);
+
+						$sql = "INSERT INTO app_user_connections_discord_connections (id, rawjson, discord_uid) VALUES (?, ?, ?);";
+						$stm = $this->conn_database->prepare($sql);
+
+						foreach ($api_result[$url][count($api_result[$url])-1] as $api_result_k => $api_result_v) {
+							$res = $stm->execute([
+								$session_user['id'],
+								json_encode($api_result_v, JSON_UNESCAPED_UNICODE|JSON_INVALID_UTF8_IGNORE),
+								(int)$discord_user['id'],
+							]);
+						}
+					}
+
+					if ($this->conn_database->inTransaction()) { $this->conn_database->commit(); }
 				}
 
-				if (!(isset($session_user) && isset($session_user['id']))) {
-					if ($this->conn_database->inTransaction()) { $this->conn_database->rollback(); }
-					throw new \Exception('Unable get id');
-				}
 				if (!$this->conn_database->inTransaction()) { $this->conn_database->beginTransaction(); }
 				$sql = 'INSERT INTO app_authn_session (userid, ip_address, user_agent, expires_in, payload) VALUES (?,?,?,?,?)';
 				$stm = $this->conn_database->prepare($sql);

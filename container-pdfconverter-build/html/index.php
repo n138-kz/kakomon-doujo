@@ -188,7 +188,7 @@ try {
 try {
     // 一時ファイルを生成
     $tmpFile = tempnam(sys_get_temp_dir(), 'zip_');
-    
+
     $zip = new \ZipArchive();
     if ($zip->open($tmpFile, \ZipArchive::CREATE | \ZipArchive::OVERWRITE) !== TRUE) {
         http_response_code(500);

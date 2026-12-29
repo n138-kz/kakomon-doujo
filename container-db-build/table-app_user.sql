@@ -9,6 +9,30 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;
 
+-- FUNCTION uuidv7
+CREATE OR REPLACE FUNCTION uuid_generate_v7()
+RETURNS uuid
+AS $$
+DECLARE
+  unix_ts_ms bytea;
+  uuid_bytes bytea;
+BEGIN
+  -- 48ビット(6バイト)のミリ秒タイムスタンプを取得
+  unix_ts_ms = substring(int8send(floor(extract(epoch FROM clock_timestamp()) * 1000)::bigint) FROM 3);
+
+  -- タイムスタンプ(6バイト) + ランダム値(先頭10バイト) を結合して16バイトにする
+  uuid_bytes = unix_ts_ms || substring(decode(replace(gen_random_uuid()::text, '-', ''), 'hex') FROM 1 FOR 10);
+
+  -- バージョン7 (0x70) とバリアント (0x80) のビットを設定
+  uuid_bytes = set_byte(uuid_bytes, 6, (get_byte(uuid_bytes, 6) & 15) | 112);
+  uuid_bytes = set_byte(uuid_bytes, 8, (get_byte(uuid_bytes, 8) & 63) | 128);
+
+  RETURN encode(uuid_bytes, 'hex')::uuid;
+END
+$$
+LANGUAGE plpgsql
+VOLATILE;
+
 -- TABLE
 DROP TABLE IF EXISTS app_user_role CASCADE;
 CREATE TABLE IF NOT EXISTS IF NOT EXISTS app_user_role (
@@ -36,6 +60,36 @@ CREATE TABLE IF NOT EXISTS app_user_connections_discord (
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     rawjson JSONB NOT NULL DEFAULT '{}',
+    CONSTRAINT fk_userid
+        FOREIGN KEY (id)
+        REFERENCES app_user(id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE
+);
+
+DROP TABLE IF EXISTS app_user_connections_discord_guilds CASCADE;
+CREATE TABLE IF NOT EXISTS app_user_connections_discord_guilds (
+    idx UUID PRIMARY KEY DEFAULT uuid_generate_v7(),
+    id UUID NOT NULL,
+    discord_uid BIGINT NOT NULL,
+    rawjson JSONB NOT NULL DEFAULT '{}',
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_userid
+        FOREIGN KEY (id)
+        REFERENCES app_user(id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE
+);
+
+DROP TABLE IF EXISTS app_user_connections_discord_connections CASCADE;
+CREATE TABLE IF NOT EXISTS app_user_connections_discord_connections (
+    idx UUID PRIMARY KEY DEFAULT uuid_generate_v7(),
+    id UUID NOT NULL,
+    discord_uid BIGINT NOT NULL,
+    rawjson JSONB NOT NULL DEFAULT '{}',
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT fk_userid
         FOREIGN KEY (id)
         REFERENCES app_user(id)
@@ -107,6 +161,16 @@ CREATE OR REPLACE TRIGGER update_app_authn_session_updated_at
 
 CREATE OR REPLACE TRIGGER update_app_s3storage_key_updated_at
     BEFORE UPDATE ON app_s3storage_key
+    FOR EACH ROW
+    EXECUTE FUNCTION update_updated_at_column();
+
+CREATE OR REPLACE TRIGGER update_app_user_connections_discord_guilds_updated_at
+    BEFORE UPDATE ON app_user_connections_discord_guilds
+    FOR EACH ROW
+    EXECUTE FUNCTION update_updated_at_column();
+
+CREATE OR REPLACE TRIGGER update_app_user_connections_discord_connections_updated_at
+    BEFORE UPDATE ON app_user_connections_discord_connections
     FOR EACH ROW
     EXECUTE FUNCTION update_updated_at_column();
 

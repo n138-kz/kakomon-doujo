@@ -60,6 +60,8 @@
 			} else if (req.status === 401) {
 				location.replace('../../auth/');
 				return;
+			} else if (req.status === 403) {
+				return;
 			} else if (req.status === 204) {
 				return true;
 			} else {
@@ -97,6 +99,9 @@
 			if (false) {
 			} else if (req.status === 401) {
 				location.replace('../../auth/');
+				return;
+			} else if (req.status === 403) {
+				location.replace('../');
 				return;
 			} else if (req.status === 204) {
 				return;
@@ -201,6 +206,7 @@
 							const e_data = data.data[i];
 							d.push(document.createElement('tr'));{
 								d.push(document.createElement('td'));{
+									d[d.length-1].dataset.value = e_data['user_id'];
 									for (let j=0; j<e_data['user_id'].split('-').length; j++) {
 										if (j!==0) {
 											d.push(document.createElement('br'));{}
@@ -508,7 +514,7 @@
 				el.addEventListener('click', async ()=>{
 					const cascade = [];
 					const cascade_core = document.querySelectorAll('[data-changed="true"][data-name="select-role"]');
-					const cascade_userid = Array.from(cascade_core).map(els1=>els1.parentNode.parentNode.parentNode.parentNode.parentNode.parentNode.querySelector('td').textContent);
+					const cascade_userid = Array.from(cascade_core).map(els1=>els1.parentNode.parentNode.parentNode.parentNode.parentNode.parentNode.querySelector('td').dataset.value);
 					const cascade_key = Array.from(cascade_core).map(els1=>els1.parentNode.parentNode.querySelector('th')?.dataset?.name);
 					const cascade_value = Array.from(cascade_core).map(els1=>els1.value);
 					for (let i=0; i<cascade_core.length; i++) {
@@ -536,6 +542,7 @@
 			e_target.appendChild(d[d.length-1]);d.pop();
 		}
 		document.addEventListener('DOMContentLoaded', buildPage);
+		setInterval(getData, 30*10**3)
 	</script>
 </head>
 <body>
