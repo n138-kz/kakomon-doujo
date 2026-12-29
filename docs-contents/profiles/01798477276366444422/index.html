@@ -347,7 +347,10 @@
 			});
 			Array.from(d[d.length-1].querySelectorAll('[data-name="resources-update"]')).map(el=>{
 				el.addEventListener('click', ()=>{
-					console.log(document.querySelectorAll('[data-changed="true"][data-name="select-role"]'));
+					let cascade = [];
+					cascade = document.querySelectorAll('[data-changed="true"][data-name="select-role"]');
+					cascade_id = Array.from(cascade).map(els1=>els1.parentNode.parentNode.parentNode.parentNode.parentNode.parentNode.querySelector('td').textContent);
+					console.log(cascade_id, cascade);
 				});
 			});
 
