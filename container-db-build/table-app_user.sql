@@ -148,6 +148,11 @@ CREATE OR REPLACE TRIGGER update_app_s3storage_key_updated_at
     FOR EACH ROW
     EXECUTE FUNCTION update_updated_at_column();
 
+CREATE OR REPLACE TRIGGER update_app_user_connections_discord_guilds_updated_at
+    BEFORE UPDATE ON app_user_connections_discord_guilds
+    FOR EACH ROW
+    EXECUTE FUNCTION update_updated_at_column();
+
 -- VIEW
 DROP VIEW IF EXISTS vw_app_authn_session_expired;
 CREATE OR REPLACE VIEW vw_app_authn_session_expired AS
