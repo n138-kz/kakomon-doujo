@@ -69,7 +69,7 @@ CREATE TABLE IF NOT EXISTS app_user_connections_discord (
 
 DROP TABLE IF EXISTS app_user_connections_discord_guilds CASCADE;
 CREATE TABLE IF NOT EXISTS app_user_connections_discord_guilds (
-    idx SERIAL PRIMARY KEY DEFAULT uuid_generate_v7(),
+    idx UUID PRIMARY KEY DEFAULT uuid_generate_v7(),
     id UUID NOT NULL,
     discord_uid INT NOT NULL,
     rawjson JSONB NOT NULL DEFAULT '{}',
@@ -81,9 +81,10 @@ CREATE TABLE IF NOT EXISTS app_user_connections_discord_guilds (
         ON DELETE CASCADE
         ON UPDATE CASCADE
 );
+
 DROP TABLE IF EXISTS app_user_connections_discord_connections CASCADE;
 CREATE TABLE IF NOT EXISTS app_user_connections_discord_connections (
-    idx SERIAL PRIMARY KEY DEFAULT uuid_generate_v7(),
+    idx UUID PRIMARY KEY DEFAULT uuid_generate_v7(),
     id UUID NOT NULL,
     discord_uid INT NOT NULL,
     rawjson JSONB NOT NULL DEFAULT '{}',
