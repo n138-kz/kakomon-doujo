@@ -340,24 +340,7 @@ CREATE OR REPLACE VIEW vw_InstallationTechnicianDigitalClass1_category3_exam_rou
 COMMIT;
 
 BEGIN;
-
--- 1. 子テーブル側のチェック関数（親 >= 子 を強制）
-CREATE OR REPLACE FUNCTION check_itdc1_user_role()
-RETURNS TRIGGER AS $$
-DECLARE
-    parent_role INT;
-BEGIN
-    SELECT role INTO parent_role FROM app_user WHERE id = NEW.id;
-
-    IF FOUND AND NEW.role > parent_role THEN
-        RAISE EXCEPTION 'InstallationTechnicianDigitalClass1_user.role (%) must be less than or equal to app_user.role (%)', NEW.role, parent_role;
-    END IF;
-
-    RETURN NEW;
-END;
-$$ LANGUAGE plpgsql;
-
--- 2. 親テーブル更新時の自動同期関数（親が子より小さくなったら、子を親に合わせる）
+-- 親テーブル更新時の自動同期関数（親が子より小さくなったら、子を親に合わせる）
 CREATE OR REPLACE FUNCTION sync_itdc1_user_role_from_parent()
 RETURNS TRIGGER AS $$
 BEGIN
@@ -373,12 +356,6 @@ BEGIN
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
-
--- 子テーブルへのトリガー設定
-CREATE TRIGGER trg_check_itdc1_user_role
-BEFORE INSERT OR UPDATE OF role ON InstallationTechnicianDigitalClass1_user
-FOR EACH ROW
-EXECUTE FUNCTION check_itdc1_user_role();
 
 -- 親テーブル（app_user）へのトリガー設定
 CREATE TRIGGER trg_sync_itdc1_user_role
