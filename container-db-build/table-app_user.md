@@ -23,6 +23,18 @@ erDiagram
     TIMESTAMPTZ updated_at
     JSONB rawjson
   }
+  app_user_connections_discord_guilds {
+    INT id
+    TIMESTAMPTZ created_at
+    TIMESTAMPTZ updated_at
+    JSONB rawjson
+  }
+  app_user_connections_discord_connections {
+    INT id
+    TIMESTAMPTZ created_at
+    TIMESTAMPTZ updated_at
+    JSONB rawjson
+  }
   app_authn_session {
     serial id
     UUID userid
@@ -38,4 +50,6 @@ erDiagram
   APP_USER ||--|| APP_USER_ROLE : 権限
   APP_USER ||--|{ app_user_connections_discord : 連携情報
   APP_USER ||--o{ app_authn_session : セッション情報
+  app_user_connections_discord ||--o{ app_user_connections_discord_guilds : 連携
+  app_user_connections_discord ||--o{ app_user_connections_discord_connections : 連携
 ```
