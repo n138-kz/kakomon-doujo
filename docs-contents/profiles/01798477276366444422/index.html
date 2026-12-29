@@ -42,6 +42,45 @@
 	</style>
 	<script src="../../@lib/define.js"></script>
 	<script>
+		const putData = async (data={}) => {
+			let url = './info/';
+			let options = {};
+			let req = await fetch(url, {
+				method: 'POST',
+				headers: {
+					'Accept': 'application/json',
+					'Content-Type': 'application/json;utf-8',
+				},
+				body: JSON.stringify(data),
+			});
+			let res = null;
+			console.log(req.status, req.statusText);
+
+			if (false) {
+			} else if (req.status === 401) {
+				location.replace('../../auth/');
+				return;
+			} else if (req.status === 204) {
+				return;
+			} else {
+				res = await req.text();
+				if (res.length===0) {
+					console.warn(req.status, req.statusText, res);
+					return;
+				}
+
+				try {
+					bin = JSON.parse(res);
+					console.debug(bin);
+				} catch (error) {
+					bin = null;
+					console.debug(res);
+					console.debug(error);
+				}
+			}
+
+			return bin;
+		}
 		const getData = async () => {
 			let url = './info/';
 			let options = {};
