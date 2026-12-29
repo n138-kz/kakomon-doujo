@@ -67,6 +67,20 @@ CREATE TABLE IF NOT EXISTS app_user_connections_discord (
         ON UPDATE CASCADE
 );
 
+DROP TABLE IF EXISTS app_user_connections_discord_guilds CASCADE;
+CREATE TABLE IF NOT EXISTS app_user_connections_discord_guilds (
+    idx SERIAL PRIMARY KEY DEFAULT uuid_generate_v7(),
+    id UUID NOT NULL,
+    discord_uid INT NOT NULL,
+    rawjson JSONB NOT NULL DEFAULT '{}',
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_userid
+        FOREIGN KEY (id)
+        REFERENCES app_user(id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE
+);
 DROP TABLE IF EXISTS app_authn_session CASCADE;
 CREATE TABLE IF NOT EXISTS app_authn_session (
     id serial PRIMARY KEY,
